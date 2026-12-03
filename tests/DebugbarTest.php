@@ -171,6 +171,8 @@ class DebugbarTest extends TestCase
             ['240.0.0.1', false],
             ['::ffff:8.8.8.8', false],
             ['::ffff:192.168.1.10', false],
+            ['::ffff:10.0.0.1', false],
+            ['::ffff:172.17.0.1', false],
             ['8.8.8.8', false],
             ['2001:db8::1', false],
         ];
