@@ -43,7 +43,7 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
         $htmlData = [];
 
         $route = $this->request->route();
-        if ($route) {   // @phpstan-ignore-line despite what phpdocs say, this can return null
+        if ($route) {
             $htmlData += $this->getRouteInformation($this->request->route());
             $result['tooltip'] += [
                 'action_name' => $route->getName(),
