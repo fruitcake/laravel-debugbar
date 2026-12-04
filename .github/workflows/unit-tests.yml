@@ -57,7 +57,7 @@ jobs:
         run: |
           composer remove --dev --no-update larastan/larastan phpstan/phpstan-phpunit laravel/pint phpstan/phpstan-strict-rules shipmonk/phpstan-rules
           composer require "laravel/framework:${{ matrix.laravel }}" --no-interaction --no-update
-          composer update --${{ matrix.dependency-version }} --prefer-dist --no-progress
+          composer update --${{ matrix.dependency-version }} --prefer-dist --no-progress${{ matrix.laravel == '^11' && ' --no-blocking' || '' }}
 
       - name: Update Dusk Chromedriver
         run: vendor/bin/dusk-updater detect --auto-update

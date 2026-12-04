@@ -43,10 +43,10 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer create-project --prefer-dist laravel/laravel:${{ matrix.laravel }} --stability=dev --no-progress sample --no-blocking
+          composer create-project --prefer-dist laravel/laravel:${{ matrix.laravel }} --stability=dev --no-progress sample${{ matrix.laravel == '11.*' && ' --no-blocking' || '' }}
           cd sample
           composer config minimum-stability dev
-          composer update --prefer-stable --prefer-dist --no-progress --no-blocking
+          composer update --prefer-stable --prefer-dist --no-progress${{ matrix.laravel == '11.*' && ' --no-blocking' || '' }}
 
       - name: Add package from source
         run: |
