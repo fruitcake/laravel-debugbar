@@ -119,4 +119,22 @@ class GateCollectorTest extends TestCase
             $gateError['context']
         );
     }
+
+    public function testResetClearsTheGateChecks()
+    {
+        debugbar()->boot();
+
+        $user = new User(['id' => 1]);
+        $user->can('view', $user);
+
+        /** @var \Fruitcake\LaravelDebugbar\DataCollector\GateCollector $collector */
+        $collector = debugbar()->getCollector('gate');
+        static::assertEquals(1, $collector->collect()['count']);
+
+        debugbar()->reset();
+        static::assertEquals(0, $collector->collect()['count']);
+
+        $user->can('update', $user);
+        static::assertEquals(1, $collector->collect()['count']);
+    }
 }

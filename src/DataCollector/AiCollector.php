@@ -7,6 +7,7 @@ namespace Fruitcake\LaravelDebugbar\DataCollector;
 use DebugBar\DataCollector\DataCollector;
 use DebugBar\DataCollector\DataCollectorInterface;
 use DebugBar\DataCollector\Renderable;
+use DebugBar\DataCollector\Resettable;
 use Laravel\Ai\Events\AgentPrompted;
 use Laravel\Ai\Events\AgentStreamed;
 use Laravel\Ai\Events\ToolInvoked;
@@ -19,7 +20,7 @@ use Laravel\Ai\Events\ToolInvoked;
  * Tool invocations are buffered by invocation id as they fire and folded
  * into the entry recorded when the agent finishes ({@see AgentPrompted}).
  */
-class AiCollector extends DataCollector implements DataCollectorInterface, Renderable
+class AiCollector extends DataCollector implements DataCollectorInterface, Renderable, Resettable
 {
     /**
      * Completed agent runs, ready for display.
@@ -38,6 +39,12 @@ class AiCollector extends DataCollector implements DataCollectorInterface, Rende
     public function __construct(
         protected bool $collectValues = true,
     ) {}
+
+    public function reset(): void
+    {
+        $this->runs = [];
+        $this->toolInvocations = [];
+    }
 
     public function bufferToolInvocation(ToolInvoked $event): void
     {

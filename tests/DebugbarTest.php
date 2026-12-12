@@ -107,6 +107,21 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
+    public function testClockworkUsesTheCurrentRequestAfterReset()
+    {
+        $this->app['config']->set('debugbar.clockwork', true);
+
+        foreach (['web/plain', 'web/html'] as $uri) {
+            debugbar()->reset();
+            debugbar()->enable();
+
+            $crawler = $this->call('GET', $uri);
+
+            static::assertTrue($crawler->headers->has('X-Clockwork-Id'));
+            static::assertSame('/' . $uri, debugbar()->getData()['clockwork']['uri']);
+        }
+    }
+
     public function testItStoresRequestCorrelationIdFromHeader()
     {
         $meta = $this->collectMetaDataForRequest(

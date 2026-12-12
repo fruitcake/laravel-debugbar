@@ -818,6 +818,8 @@ class LaravelDebugbar extends DebugBar
     public function reset(): void
     {
         parent::reset();
+        // Holds the previous request and response, handleResponse() adds a new one
+        unset($this->collectors['clockwork']);
         $this->timeCollector->reset();
         $this->exceptionsCollector->reset();
         $this->messagesCollector->reset();
