@@ -118,9 +118,15 @@ class LogsCollector extends MessagesCollector
         $log = [];
         foreach ($headings as $h) {
             for ($i = 0, $j = count($h); $i < $j; $i++) {
-                foreach ($log_levels as $ll) {
-                    if (str_contains(strtolower($h[$i]), strtolower('.' . $ll))) {
-                        $log[] = ['level' => $ll, 'header' => $h[$i], 'stack' => $log_data[$i] ?? ''];
+                // The level is the first ".level" on the first line ("[date] channel.LEVEL: message"),
+                // so a ".alert" or ".info" later in the message or stack trace is not taken as a level
+                preg_match_all('/\.(\w+)/', strtok($h[$i], "\n"), $matches);
+                foreach ($matches[1] as $candidate) {
+                    $level = strtolower($candidate);
+                    if (in_array($level, $log_levels, true)) {
+                        // $log_data[0] is the text before the first entry, so entry $i is followed by $log_data[$i + 1]
+                        $log[] = ['level' => $level, 'header' => $h[$i], 'stack' => $log_data[$i + 1] ?? ''];
+                        break;
                     }
                 }
             }
