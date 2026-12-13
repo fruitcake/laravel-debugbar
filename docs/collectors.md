@@ -505,6 +505,8 @@ Shows how often each Model is loaded. If this is high, you might want move some 
 
 ![Models Collector](img/models.png)
 
+With the `debugbar.options.models.strict_mode_toggle` option enabled, the Models tab also shows checkboxes for the three Eloquent strict-mode settings (`Model::preventLazyLoading`, `Model::preventAccessingMissingAttributes` and `Model::preventSilentlyDiscardingAttributes`, as enabled together by `Model::shouldBeStrict()`). Toggling a checkbox stores your choice in a cookie for your browser only, so it applies from the next request and overrides the application's own `Model::shouldBeStrict()` call until you reset it to the app defaults. This is useful while migrating a codebase to strict mode, when you temporarily need it off (or on) without changing code.
+
 ## Jobs { #jobs }
 
 <!-- md:version v3.2.5-->

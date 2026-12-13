@@ -161,6 +161,14 @@ return [
         'ai' => [
             'values' => env('DEBUGBAR_OPTIONS_AI_VALUES', true), // Collect prompt/response/tool bodies
         ],
+        'models' => [
+            // Show checkboxes in the Models tab to toggle Eloquent strict mode
+            // (Model::preventLazyLoading, preventAccessingMissingAttributes and
+            // preventSilentlyDiscardingAttributes) per browser. The choice is
+            // stored in a cookie and applies from the next request, overriding
+            // Model::shouldBeStrict() in your application until reset.
+            'strict_mode_toggle' => env('DEBUGBAR_OPTIONS_MODELS_STRICT_MODE_TOGGLE', false),
+        ],
     ],
 
     /**

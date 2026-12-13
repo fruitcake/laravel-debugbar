@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace Fruitcake\LaravelDebugbar\CollectorProviders;
 
-use DebugBar\DataCollector\ObjectCountCollector;
+use Fruitcake\LaravelDebugbar\DataCollector\ModelsCollector;
+use Fruitcake\LaravelDebugbar\Support\ModelStrictMode;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Http\Request;
 
 class ModelsCollectorProvider extends AbstractCollectorProvider
 {
-    public function __invoke(Dispatcher $events, array $options): void
+    public function __invoke(Request $request, Dispatcher $events, array $options): void
     {
-        $modelsCollector = new ObjectCountCollector('models');
+        $strictModeToggle = (bool) ($options['strict_mode_toggle'] ?? false);
+        $overrides = $strictModeToggle
+            ? ModelStrictMode::overridesFromCookie($request->cookie(ModelStrictMode::COOKIE))
+            : [];
+
+        $modelsCollector = new ModelsCollector($strictModeToggle, $overrides);
         $this->addCollector($modelsCollector);
 
         $eventList = ['retrieved', 'created', 'updated', 'deleted'];
