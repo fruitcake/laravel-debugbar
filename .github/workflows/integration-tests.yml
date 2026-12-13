@@ -46,6 +46,7 @@ jobs:
           composer create-project --prefer-dist laravel/laravel:${{ matrix.laravel }} --stability=dev --no-progress sample${{ matrix.laravel == '11.*' && ' --no-blocking' || '' }}
           cd sample
           composer config minimum-stability dev
+          composer remove laravel/pint laravel/pao laravel/pail --no-update --dev 
           composer update --prefer-stable --prefer-dist --no-progress${{ matrix.laravel == '11.*' && ' --no-blocking' || '' }}
 
       - name: Add package from source
