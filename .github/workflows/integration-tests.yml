@@ -43,7 +43,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer create-project --no-install --prefer-dist laravel/laravel:${{ matrix.laravel }} --stability=dev --no-progress sample${{ matrix.laravel == '11.*' && ' --no-blocking' || '' }}
+          composer create-project --no-install --no-scripts --prefer-dist laravel/laravel:${{ matrix.laravel }} --stability=dev --no-progress sample${{ matrix.laravel == '11.*' && ' --no-blocking' || '' }}
           cd sample
           composer config minimum-stability dev
           composer remove laravel/pint laravel/pao laravel/pail --no-update --dev 
