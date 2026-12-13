@@ -127,8 +127,6 @@ class ConsoleIntegrationTest extends TestCase
         static::assertStringContainsString('FAILED', $output);
         static::assertStringContainsString('table_that_does_not_exist', $output);
 
-        // nb_failed_statements is always 0 in the collected data, so this only
-        // works because the statements themselves are inspected.
         Artisan::call('debugbar:find', ['--issues' => true]);
         static::assertStringContainsString('1 failed query', Artisan::output());
     }

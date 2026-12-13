@@ -211,6 +211,14 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
 
     public function addFailedQuery(QueryException $exception): void
     {
+        // A failed query never fires QueryExecuted, so count it here to keep
+        // nb_statements and the excluded count consistent with the statements.
+        $this->queryCount++;
+
+        if ($this->hardLimit && $this->queryCount > $this->hardLimit) {
+            return;
+        }
+
         $time = microtime(true);
         $limited = $this->softLimit && $this->queryCount > $this->softLimit;
         $connection = DB::connection($exception->getConnectionName());
@@ -473,6 +481,7 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         $queries = $this->queries;
 
         $statements = [];
+        $failedStatements = 0;
         $explain = (new Explain());
         foreach ($queries as $query) {
             if (!in_array($query['type'], ['transaction', 'query'], true)) {
@@ -492,6 +501,10 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
 
             $totalTime += $query['time'];
             $totalMemory += $query['memory'];
+
+            if (isset($query['error_message'])) {
+                $failedStatements++;
+            }
 
             $connectionName = $query['connection']->getDatabaseName();
             if ($connectionName && str_ends_with($connectionName, '.sqlite')) {
@@ -602,7 +615,7 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
             'nb_statements' => $this->queryCount,
             'nb_visible_statements' => $visibleStatements,
             'nb_excluded_statements' => $this->queryCount + $this->transactionEventsCount - $visibleStatements,
-            'nb_failed_statements' => 0,
+            'nb_failed_statements' => $failedStatements,
             'accumulated_duration' => $totalTime,
             'accumulated_duration_str' => $this->getDataFormatter()->formatDuration($totalTime),
             'memory_usage' => $totalMemory,
