@@ -61,6 +61,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\VarDumper\Cloner\Stub;
+use Symfony\Component\VarDumper\VarDumper;
 use Throwable;
 
 /**
@@ -216,6 +217,8 @@ class LaravelDebugbar extends DebugBar
 
         $this->registerCollectors();
 
+        $this->registerVarDumperDdHook();
+
         $this->booted = true;
     }
 
@@ -342,6 +345,52 @@ class LaravelDebugbar extends DebugBar
         ]);
 
         DataCollector::setDefaultDataFormatter($formatter);
+    }
+
+    /**
+     * Hook into VarDumper so Debugbar can capture dd() output before the script terminates.
+     */
+    protected function registerVarDumperDdHook(): void
+    {
+        $flushed = false;
+        $originalHandler = VarDumper::setHandler(function ($var, $label = null) use (&$originalHandler, &$flushed): void {
+            try {
+                foreach (!$flushed ? debug_backtrace(0, 5) : [] as $trace) {
+                    if ($trace['function'] !== 'dd') {
+                        continue;
+                    }
+
+                    foreach ($trace['args'] ?? [] as $k => $arg) {
+                        $this->messagesCollector->addMessage($arg, 'info', [(string) $k]);
+                    }
+                    $this->exceptionsCollector->addWarning(E_USER_NOTICE, 'Execution terminated by dd().', $trace['file'] ?? '', $trace['line'] ?? 0);
+                    $this->sendDataInHeaders(true);
+                    $flushed = true;
+
+                    if (!in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true) && !headers_sent()) {
+                        header("phpdebugbar-id: " . $this->getCurrentRequestId());
+                    }
+
+                    // Check if it's safe to inject the Debugbar
+                    $request = request();
+                    if (
+                        config()->get('debugbar.inject', true)
+                        && !$request->ajax()
+                        && !$this->isJsonRequest($request)
+                        && in_array($request->getRequestFormat(), [null, 'html'], true)
+                    ) {
+                        echo $this->getDebugbarWidget();
+                    }
+                    break;
+                }
+            } catch (\Throwable $e) {
+                //
+            }
+
+            if ($originalHandler) {
+                $originalHandler($var, $label);
+            }
+        });
     }
 
     public function getJavascriptRenderer(?string $baseUrl = null, ?string $basePath = null): JavascriptRenderer
