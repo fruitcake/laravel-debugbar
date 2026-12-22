@@ -167,9 +167,9 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
                 $componentData = $this->request->request->all()['components'][0] ?? null;
                 if (isset($componentData['snapshot'], $componentData['updates'])) {
                     $snapshot = json_decode($componentData['snapshot'], true);
-                    if (count($componentData['updates']) > 0) {
-                        $method = $componentData['updates'][array_key_first($componentData['updates'])] ?? null;
-                    } else {
+                    // `updates` maps property names to their new values, the called action is in `calls`
+                    $method = $componentData['calls'][0]['method'] ?? null;
+                    if (!is_string($method)) {
                         $method = null;
                     }
 
