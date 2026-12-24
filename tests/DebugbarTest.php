@@ -57,6 +57,15 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
+    public function testItDoesntInjectOnCompressedHtml()
+    {
+        $crawler = $this->call('GET', 'web/html-compressed');
+
+        static::assertFalse(Str::contains($crawler->content(), 'debugbar'));
+        static::assertEquals(200, $crawler->getStatusCode());
+        static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
+    }
+
     public function testItInjectsOnHtml()
     {
         $crawler = $this->call('GET', 'web/html');

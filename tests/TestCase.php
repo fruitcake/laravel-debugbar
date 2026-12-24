@@ -12,6 +12,7 @@ use Orchestra\Testbench\TestCase as Orchestra;
 use Fruitcake\LaravelDebugbar\Tests\Mocks\MockController;
 use Fruitcake\LaravelDebugbar\Tests\Mocks\MockViewComponent;
 use Fruitcake\LaravelDebugbar\Tests\Mocks\MockMiddleware;
+use Illuminate\Http\Response;
 use ReflectionObject;
 
 class TestCase extends Orchestra
@@ -77,6 +78,10 @@ class TestCase extends Orchestra
 
         $router->get('web/html', function () {
             return '<html><head></head><body>Pong</body></html>';
+        });
+
+        $router->get('web/html-compressed', function () {
+            return new Response(gzencode('<html><head></head><body>Pong</body></html>'), headers: ['Content-Encoding' => 'gzip']);
         });
 
         $router->get('web/fakejson', function () {
