@@ -93,8 +93,13 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
                 });
 
                 $exceptionHandler->reportable(function (ViewException $exception) use ($queryCollector): void {
-                    if ($exception->getPrevious() instanceof QueryException) {
-                        $queryCollector->addFailedQuery($exception->getPrevious());
+                    $previous = $exception->getPrevious();
+                    while ($previous instanceof ViewException) {
+                        $previous = $previous->getPrevious();
+                    }
+
+                    if ($previous instanceof QueryException) {
+                        $queryCollector->addFailedQuery($previous);
                     }
                 });
             }
