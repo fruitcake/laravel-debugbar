@@ -68,4 +68,11 @@ class LogsCollectorTest extends TestCase
 
         static::assertSame(['[2026-01-01 10:00:00] local.ERROR: boom'], array_column($messages, 'message'));
     }
+
+    public function testPathThatIsNotAFileIsSkipped(): void
+    {
+        $collector = new LogsCollector(sys_get_temp_dir());
+
+        static::assertSame([], $collector->collect()['messages']);
+    }
 }

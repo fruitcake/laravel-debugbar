@@ -45,7 +45,7 @@ class LogsCollector extends MessagesCollector
      */
     public function getStorageLogs(string $path): void
     {
-        if (!file_exists($path)) {
+        if (!is_file($path) || !is_readable($path)) {
             return;
         }
 
