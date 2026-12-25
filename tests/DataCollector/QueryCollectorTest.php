@@ -9,6 +9,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Illuminate\View\ViewException;
 
 class QueryCollectorTest extends TestCase
 {
@@ -258,6 +259,28 @@ class QueryCollectorTest extends TestCase
             $this->assertSame(2, $collection['nb_visible_statements']);
             $this->assertSame(0, $collection['nb_excluded_statements']);
             $this->assertSame(1, $collection['nb_failed_statements']);
+        });
+    }
+
+    public function testFailedQueryInIncludedViewIsCollected(): void
+    {
+        debugbar()->boot();
+
+        /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
+        $collector = debugbar()->getCollector('queries');
+
+        try {
+            view('failed-query-include')
+                ->with('db', $this->app['db']->connection())
+                ->render();
+            $this->fail('The query in the included view should fail');
+        } catch (ViewException $e) {
+            report($e);
+        }
+
+        tap($collector->collect(), function (array $collection) {
+            $this->assertSame(1, $collection['nb_failed_statements']);
+            $this->assertSame(['SELECT * FROM missing_table'], array_column($collection['statements'], 'sql'));
         });
     }
 }
