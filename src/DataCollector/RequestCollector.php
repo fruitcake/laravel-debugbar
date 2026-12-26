@@ -158,7 +158,10 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
             'uri' => $uri,
         ];
 
-        $result = array_merge($result, $action);
+        $result = array_merge($result, array_map(
+            fn($value) => $this->getDataFormatter()->formatVar($value),
+            $action
+        ));
         $uses = $action['uses'] ?? null;
         $controller = is_string($action['controller'] ?? null) ? $action['controller'] : '';
 
@@ -196,7 +199,6 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
             unset($result['uses']);
         } elseif ($uses instanceof \Closure) {
             $reflector = new \ReflectionFunction($uses);
-            $result['uses'] = $this->getDataFormatter()->formatVar($uses);
         } elseif (is_string($uses) && str_contains($uses, '@__invoke')) {
             if (class_exists($controller) && method_exists($controller, 'render')) {
                 $reflector = new \ReflectionMethod($controller, 'render');
@@ -221,10 +223,6 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
                     ];
                 }
             }
-        }
-
-        if (isset($result['middleware']) && is_array($result['middleware'])) {
-            $result['middleware'] = $this->getDataFormatter()->formatVar($result['middleware']);
         }
 
         return array_filter($result);
