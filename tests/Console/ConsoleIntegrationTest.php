@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Fruitcake\LaravelDebugbar\Tests\Console;
 
 use DebugBar\Storage\FileStorage;
+use Fruitcake\LaravelDebugbar\DataCollector\QueryCollector;
 use Fruitcake\LaravelDebugbar\LaravelDebugbar;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Exercises the console commands against data the collectors really produced,
@@ -154,4 +156,98 @@ class ConsoleIntegrationTest extends TestCase
         Artisan::call('debugbar:queries', ['id' => $id]);
         static::assertStringContainsString('console_tx', Artisan::output());
     }
+
+    #[DataProvider('queryCollectionLimits')]
+    public function testRepeatedCollectionPreservesStoredQueryCounts(
+        ?int $softLimit,
+        ?int $hardLimit,
+        int $visible,
+        int $excluded,
+        int $visibleAfterQuery,
+        int $excludedAfterQuery,
+    ): void {
+        $debugbar = app(LaravelDebugbar::class);
+        $connection = DB::connection();
+        $connection->getPdo();
+        $collector = $debugbar->getCollector('queries');
+        static::assertInstanceOf(QueryCollector::class, $collector);
+        $collector->reset();
+        $collector->setLimits($softLimit, $hardLimit);
+        $collector->addMessage('Query checkpoint');
+
+        foreach (range(1, 3) as $value) {
+            $connection->select('select ? as n', [$value]);
+        }
+
+        $storage = $debugbar->getStorage();
+        static::assertInstanceOf(FileStorage::class, $storage);
+
+        for ($collection = 0; $collection < 3; $collection++) {
+            $debugbar->collect();
+            $queries = $storage->get($debugbar->getCurrentRequestId())['queries'];
+
+            static::assertSame(3, $queries['nb_statements']);
+            static::assertSame($visible, $queries['count']);
+            static::assertSame($visible, $queries['nb_visible_statements']);
+            static::assertSame($excluded, $queries['nb_excluded_statements']);
+            static::assertCount($visible, array_filter(
+                $queries['statements'],
+                static fn(array $statement): bool => $statement['type'] === 'query',
+            ));
+            static::assertContains('Query checkpoint', array_column($queries['statements'], 'sql'));
+        }
+
+        $connection->select('select 4');
+        $debugbar->collect();
+        $queries = $storage->get($debugbar->getCurrentRequestId())['queries'];
+
+        static::assertSame(4, $queries['nb_statements']);
+        static::assertSame($visibleAfterQuery, $queries['count']);
+        static::assertSame($visibleAfterQuery, $queries['nb_visible_statements']);
+        static::assertSame($excludedAfterQuery, $queries['nb_excluded_statements']);
+    }
+
+    public static function queryCollectionLimits(): array
+    {
+        return [
+            'soft limit' => [1, null, 3, 0, 4, 0],
+            'hard limit' => [null, 2, 2, 1, 2, 2],
+            'both limits' => [1, 2, 2, 1, 2, 2],
+            'no limits' => [null, null, 3, 0, 4, 0],
+            'at limits' => [3, 3, 3, 0, 3, 1],
+        ];
+    }
+
+    public function testRepeatedCollectionPreservesTransactionCounts(): void
+    {
+        $debugbar = app(LaravelDebugbar::class);
+        $connection = DB::connection();
+        $connection->getPdo();
+        $collector = $debugbar->getCollector('queries');
+        static::assertInstanceOf(QueryCollector::class, $collector);
+        $collector->reset();
+        $collector->setLimits(1, null);
+
+        $connection->beginTransaction();
+        try {
+            $connection->select('select 1');
+            $connection->select('select 2');
+
+            for ($collection = 0; $collection < 3; $collection++) {
+                $queries = $debugbar->collect()['queries'];
+
+                static::assertSame(2, $queries['nb_statements']);
+                static::assertSame(3, $queries['count']);
+                static::assertSame(3, $queries['nb_visible_statements']);
+                static::assertSame(0, $queries['nb_excluded_statements']);
+                static::assertCount(1, array_filter(
+                    $queries['statements'],
+                    static fn(array $statement): bool => $statement['type'] === 'transaction',
+                ));
+            }
+        } finally {
+            $connection->rollBack();
+        }
+    }
+
 }
