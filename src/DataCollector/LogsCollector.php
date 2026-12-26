@@ -32,11 +32,17 @@ class LogsCollector extends MessagesCollector
 
     public function collect(): array
     {
-        foreach ($this->paths as $logPath) {
-            $this->getStorageLogs($logPath);
-        }
+        $messages = $this->messages;
 
-        return parent::collect();
+        try {
+            foreach ($this->paths as $logPath) {
+                $this->getStorageLogs($logPath);
+            }
+
+            return parent::collect();
+        } finally {
+            $this->messages = $messages;
+        }
     }
 
     /**

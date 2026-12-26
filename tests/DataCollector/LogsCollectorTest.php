@@ -10,6 +10,31 @@ use Illuminate\Support\Facades\File;
 
 class LogsCollectorTest extends TestCase
 {
+    private string $dir;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->dir = sys_get_temp_dir() . '/debugbar-logs-' . getmypid() . '-' . uniqid();
+        File::ensureDirectoryExists($this->dir);
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->dir);
+
+        parent::tearDown();
+    }
+
+    private function writeLogFile(string $entries): string
+    {
+        $path = $this->dir . '/laravel.log';
+        File::put($path, $entries);
+
+        return $path;
+    }
+
     public function testLevelIsReadFromTheEntryHeader(): void
     {
         $collector = new LogsCollector('/does/not/exist.log');
@@ -74,5 +99,61 @@ class LogsCollectorTest extends TestCase
         $collector = new LogsCollector(sys_get_temp_dir());
 
         static::assertSame([], $collector->collect()['messages']);
+    }
+
+    public function testRepeatedCollectKeepsLogEntriesStable(): void
+    {
+        $file = $this->writeLogFile(
+            "[2026-01-01 10:00:00] local.INFO: first entry\n"
+            . "[2026-01-01 10:00:01] local.ERROR: second entry\n"
+        );
+        $collector = new LogsCollector($file);
+
+        $first = $collector->collect();
+        $second = $collector->collect();
+        File::append($file, "[2026-01-01 10:00:02] local.WARNING: third entry\n");
+        $third = $collector->collect();
+
+        static::assertSame(2, $first['count']);
+        static::assertSame(2, $second['count'], 'Second collect() must not duplicate log entries');
+        static::assertSame($first['messages'], $second['messages']);
+        static::assertSame(3, $third['count']);
+        static::assertCount(3, array_unique(array_column($third['messages'], 'message')));
+    }
+
+    public function testRepeatedDebugbarCollectKeepsLogsDataStable(): void
+    {
+        $file = $this->writeLogFile(
+            "[2026-01-01 10:00:00] local.INFO: first entry\n"
+            . "[2026-01-01 10:00:01] local.ERROR: second entry\n"
+        );
+        config([
+            'debugbar.collectors.logs' => true,
+            'debugbar.options.logs.file' => $file,
+            'debugbar.storage.path' => $this->dir . '/storage',
+        ]);
+        debugbar()->enable();
+
+        $first = debugbar()->collect()['logs'];
+        $second = debugbar()->collect()['logs'];
+
+        static::assertSame(2, $first['count']);
+        static::assertSame(2, $second['count'], 'Second debugbar()->collect() must not duplicate log entries');
+        static::assertSame($first['messages'], $second['messages']);
+    }
+
+    public function testDirectlyAddedMessagesSurviveRepeatedCollect(): void
+    {
+        $file = $this->writeLogFile("[2026-01-01 10:00:00] local.INFO: first entry\n");
+        $collector = new LogsCollector($file);
+        $collector->addMessage('Direct message', 'info');
+
+        $first = $collector->collect();
+        $second = $collector->collect();
+
+        static::assertSame(2, $first['count']);
+        static::assertSame(2, $second['count']);
+        static::assertSame($first['messages'], $second['messages']);
+        static::assertContains('Direct message', array_column($second['messages'], 'message'));
     }
 }
