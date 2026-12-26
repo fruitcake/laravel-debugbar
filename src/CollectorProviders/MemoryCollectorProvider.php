@@ -14,7 +14,7 @@ class MemoryCollectorProvider extends AbstractCollectorProvider
         $this->addCollector($memoryCollector);
         $memoryCollector->setPrecision($options['precision'] ?? 0);
 
-        if (function_exists('memory_reset_peak_usage') && ($options['reset_peak_usage'] ?? false)) {
+        if (function_exists('memory_reset_peak_usage') && ($options['reset_peak'] ?? false)) {
             memory_reset_peak_usage();
         }
 
