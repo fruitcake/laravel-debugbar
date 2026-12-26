@@ -40,7 +40,10 @@ class RouteCollector extends DataCollector implements Renderable
             'uri' => $uri,
         ];
 
-        $result = array_merge($result, $action);
+        $result = array_merge($result, array_map(
+            fn($value) => $this->getDataFormatter()->formatVar($value),
+            $action
+        ));
         $uses = $action['uses'] ?? null;
         $controller = is_string($action['controller'] ?? null) ? $action['controller'] : '';
 
@@ -78,7 +81,6 @@ class RouteCollector extends DataCollector implements Renderable
             unset($result['uses']);
         } elseif ($uses instanceof \Closure) {
             $reflector = new \ReflectionFunction($uses);
-            $result['uses'] = $this->getDataFormatter()->formatVar($uses);
         } elseif (is_string($uses) && str_contains($uses, '@__invoke')) {
             if (class_exists($controller) && method_exists($controller, 'render')) {
                 $reflector = new \ReflectionMethod($controller, 'render');
