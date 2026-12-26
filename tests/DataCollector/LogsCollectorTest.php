@@ -6,6 +6,7 @@ namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use Fruitcake\LaravelDebugbar\DataCollector\LogsCollector;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
+use Illuminate\Support\Facades\File;
 
 class LogsCollectorTest extends TestCase
 {
@@ -51,5 +52,27 @@ class LogsCollectorTest extends TestCase
         static::assertCount(1, $logs);
         static::assertSame('warning', $logs[0]['level']);
         static::assertSame('', $logs[0]['stack']);
+    }
+
+    public function testLaravelLogIsReadWhenNoFileIsConfigured(): void
+    {
+        $dir = sys_get_temp_dir() . '/debugbar-logs-' . getmypid();
+        $this->app->useStoragePath($dir);
+        File::ensureDirectoryExists($dir . '/logs');
+        File::put($dir . '/logs/laravel.log', "[2026-01-01 10:00:00] local.ERROR: boom\n");
+
+        config(['debugbar.collectors.logs' => true, 'debugbar.options.logs.file' => null]);
+        debugbar()->enable();
+        $messages = debugbar()->getCollector('logs')->collect()['messages'];
+        File::deleteDirectory($dir);
+
+        static::assertSame(['[2026-01-01 10:00:00] local.ERROR: boom'], array_column($messages, 'message'));
+    }
+
+    public function testPathThatIsNotAFileIsSkipped(): void
+    {
+        $collector = new LogsCollector(sys_get_temp_dir());
+
+        static::assertSame([], $collector->collect()['messages']);
     }
 }
