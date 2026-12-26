@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
+use Fruitcake\LaravelDebugbar\DataCollector\QueryCollector;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
@@ -235,6 +236,121 @@ class QueryCollectorTest extends TestCase
                 realpath($statement['backtrace'][1]->file),
             );
         });
+    }
+
+    public function testNullLimitsKeepBindingsAndQueriesPastTheDefaults(): void
+    {
+        config([
+            'debugbar.options.db.soft_limit' => null,
+            'debugbar.options.db.hard_limit' => null,
+            'debugbar.options.db.backtrace' => false,
+        ]);
+
+        $collector = $this->syntheticQueryCollector(510);
+        $collection = $collector->collect();
+        $queries = $this->queryStatements($collection);
+        $info = $this->infoStatements($collection);
+
+        static::assertCount(510, $queries);
+        static::assertSame([101], $queries[100]['params']);
+        static::assertSame([510], $queries[509]['params']);
+        static::assertSame([], $info);
+
+        $repeated = $collector->collect();
+        static::assertCount(510, $this->queryStatements($repeated));
+        static::assertSame([], $this->infoStatements($repeated));
+    }
+
+    public function testNullSoftLimitKeepsTheDefaultHardLimit(): void
+    {
+        config([
+            'debugbar.options.db' => ['soft_limit' => null, 'backtrace' => false],
+        ]);
+
+        $collection = $this->collectSyntheticQueries(510);
+        $queries = $this->queryStatements($collection);
+        $info = $this->infoStatements($collection);
+
+        static::assertCount(500, $queries);
+        static::assertSame([101], $queries[100]['params']);
+        static::assertSame([500], $queries[499]['params']);
+        static::assertCount(2, $info);
+        static::assertStringContainsString('Query hard limit for Debugbar is reached after 500 queries', $info[0]['sql']);
+    }
+
+    public function testNullHardLimitKeepsTheDefaultSoftLimit(): void
+    {
+        config([
+            'debugbar.options.db' => ['hard_limit' => null, 'backtrace' => false],
+        ]);
+
+        $collection = $this->collectSyntheticQueries(510);
+        $queries = $this->queryStatements($collection);
+        $info = $this->infoStatements($collection);
+
+        static::assertCount(510, $queries);
+        static::assertSame([100], $queries[99]['params']);
+        static::assertSame([], $queries[100]['params']);
+        static::assertSame([], $queries[509]['params']);
+        static::assertCount(1, $info);
+        static::assertStringContainsString('Query soft limit for Debugbar is reached after 100 queries', $info[0]['sql']);
+    }
+
+    public function testOmittedLimitsKeepTheDefaults(): void
+    {
+        config([
+            'debugbar.options.db' => ['backtrace' => false],
+        ]);
+
+        $collection = $this->collectSyntheticQueries(510);
+        $queries = $this->queryStatements($collection);
+        $info = $this->infoStatements($collection);
+
+        static::assertCount(500, $queries);
+        static::assertSame([], $queries[100]['params']);
+        static::assertCount(2, $info);
+        static::assertStringContainsString('Query soft and hard limit for Debugbar are reached', $info[0]['sql']);
+    }
+
+    private function syntheticQueryCollector(int $count): QueryCollector
+    {
+        $connection = $this->app['db']->connection();
+        debugbar()->boot();
+
+        /** @var QueryCollector $collector */
+        $collector = debugbar()->getCollector('queries');
+
+        for ($i = 1; $i <= $count; $i++) {
+            $collector->addQuery(new QueryExecuted(
+                'SELECT * FROM users WHERE id = ?',
+                [$i],
+                0,
+                $connection,
+            ));
+        }
+
+        return $collector;
+    }
+
+    private function collectSyntheticQueries(int $count): array
+    {
+        return $this->syntheticQueryCollector($count)->collect();
+    }
+
+    private function queryStatements(array $collection): array
+    {
+        return array_values(array_filter(
+            $collection['statements'],
+            static fn(array $statement): bool => $statement['type'] === 'query',
+        ));
+    }
+
+    private function infoStatements(array $collection): array
+    {
+        return array_values(array_filter(
+            $collection['statements'],
+            static fn(array $statement): bool => $statement['type'] === 'info',
+        ));
     }
 
     public function testFailedQueriesAreCountedAsExecutedAndFailed(): void
