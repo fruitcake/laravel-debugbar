@@ -65,7 +65,11 @@ class CacheCollector extends TimeDataCollector implements AssetProvider, Resetta
         $startHashKey = $this->getEventHash($this->classMap[$class][1] ?? '', $params);
 
         if (isset($params['value'])) {
-            if (!($params['value'] instanceof \Closure || is_resource($params['value']))) {
+            // Serializing is slow for large values, so only do that when the values are collected
+            if (
+                ($this->collectValues || is_scalar($params['value']))
+                && !($params['value'] instanceof \Closure || is_resource($params['value']))
+            ) {
                 try {
                     $params['memoryUsage'] = strlen(serialize($params['value'])) * 8;
                 } catch (Throwable) {

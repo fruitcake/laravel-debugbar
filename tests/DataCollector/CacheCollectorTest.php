@@ -260,4 +260,16 @@ class CacheCollectorTest extends TestCase
             'key with encoded characters'     => ['100%25 done?a=b&c#d'],
         ];
     }
+
+    public function testItDoesNotSerializeValuesThatAreNotCollected(): void
+    {
+        $collector = new CacheCollector(microtime(true), false);
+        $collector->onCacheEvent(new CacheHit('array', 'list', ['large', 'value'], []));
+        $collector->onCacheEvent(new CacheHit('array', 'string', 'value', []));
+
+        $measures = $collector->collect()['measures'];
+        static::assertEquals(0, $measures[0]['memory']);
+        static::assertGreaterThan(0, $measures[1]['memory']);
+        static::assertArrayNotHasKey('value', $measures[0]['params']);
+    }
 }
