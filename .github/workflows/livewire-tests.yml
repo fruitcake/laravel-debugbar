@@ -39,9 +39,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer remove --dev --no-update --ignore-platform-req=php+ larastan/larastan phpstan/phpstan-phpunit laravel/pint phpstan/phpstan-strict-rules shipmonk/phpstan-rules laravel/ai
-          composer require "livewire/livewire:${{ matrix.livewire }}" --no-interaction --no-update --ignore-platform-req=php+
-          composer update --prefer-stable --prefer-dist --ignore-platform-req=php+ --no-progress
+          composer remove --dev --no-update larastan/larastan phpstan/phpstan-phpunit laravel/pint phpstan/phpstan-strict-rules shipmonk/phpstan-rules laravel/ai
+          composer require "livewire/livewire:${{ matrix.livewire }}" --no-interaction --no-update
+          composer update --prefer-stable --prefer-dist --no-progress
 
       - name: Update Dusk Chromedriver
         run: vendor/bin/dusk-updater detect --auto-update
