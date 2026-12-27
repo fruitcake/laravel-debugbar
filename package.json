@@ -29,5 +29,8 @@
   },
   "dependencies": {
     "@tabler/icons": "^3.44.0"
+  },
+  "overrides": {
+    "katex": "^0.18.2"
   }
 }
