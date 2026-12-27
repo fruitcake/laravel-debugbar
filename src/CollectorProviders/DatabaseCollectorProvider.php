@@ -27,12 +27,8 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
             $queryCollector->setTimeDataCollector($timeCollector);
         }
 
-        $softLimit = array_key_exists('soft_limit', $options) ? $options['soft_limit'] : 100;
-        $hardLimit = array_key_exists('hard_limit', $options) ? $options['hard_limit'] : 500;
-        $queryCollector->setLimits(
-            $softLimit === null ? null : (int) $softLimit,
-            $hardLimit === null ? null : (int) $hardLimit,
-        );
+        $options += ['soft_limit' => 100, 'hard_limit' => 500];
+        $queryCollector->setLimits($options['soft_limit'], $options['hard_limit']);
         $queryCollector->setDurationBackground($options['duration_background'] ?? true);
 
         $threshold = $options['slow_threshold'] ?? false;
