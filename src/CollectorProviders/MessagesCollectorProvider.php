@@ -32,7 +32,7 @@ class MessagesCollectorProvider extends AbstractCollectorProvider
                     $originalHandler($var, $label);
                 }
 
-                $messageCollector->addMessage($var, 'info', [(string) $label]);
+                $messageCollector->addMessage($var, 'info', $label !== null && $label !== '' ? [(string) $label] : []);
             });
         }
     }
