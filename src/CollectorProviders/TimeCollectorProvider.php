@@ -19,7 +19,7 @@ class TimeCollectorProvider extends AbstractCollectorProvider
     {
         if ($this->hasCollector('time')) {
             /** @var TimeDataCollector $timeCollector */
-            $timeCollector = $this['time'];
+            $timeCollector = $this->getCollector('time');
         } else {
             $timeCollector = $this->debugbar->getTimeCollector();
             $this->addCollector($timeCollector);

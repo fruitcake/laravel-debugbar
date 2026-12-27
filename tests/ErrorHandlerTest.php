@@ -69,4 +69,48 @@ class ErrorHandlerTest extends TestCase
             static::assertGreaterThan($initialCount, $finalCount, 'Non-deprecation errors should still be captured');
         }
     }
+
+    public function testPreviousErrorHandlerReceivesTheOriginalFile()
+    {
+        $received = null;
+        set_error_handler(function (int $level, string $message, string $file, int $line) use (&$received): bool {
+            $received = [$message, $file, $line];
+
+            return true;
+        });
+
+        try {
+            // The shared instance is already booted, with the handler of Laravel as previous handler
+            $debugbar = new LaravelDebugbar($this->app, $this->app['request']);
+            $this->app->instance(LaravelDebugbar::class, $debugbar);
+            $debugbar->boot();
+
+            trigger_error('Test warning', E_USER_WARNING);
+            $line = __LINE__ - 1;
+        } finally {
+            restore_error_handler();
+            restore_error_handler();
+        }
+
+        static::assertSame(['Test warning', __FILE__, $line], $received);
+        static::assertStringContainsString(
+            'Test warning on ',
+            json_encode($debugbar->getMessagesCollector()->collect())
+        );
+    }
+
+    public function testBootWithAnExistingTimeCollector()
+    {
+        $debugbar = new LaravelDebugbar($this->app, $this->app['request']);
+        $this->app->instance(LaravelDebugbar::class, $debugbar);
+        $debugbar->addCollector($debugbar->getTimeCollector());
+
+        try {
+            $debugbar->boot();
+        } finally {
+            restore_error_handler();
+        }
+
+        static::assertSame($debugbar->getTimeCollector(), $debugbar->getCollector('time'));
+    }
 }
