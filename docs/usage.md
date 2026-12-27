@@ -106,6 +106,7 @@ To change this, set `debugbar.storage.open` (or `DEBUGBAR_OPEN_STORAGE`) to `tru
 Make sure you only do this on local development, because otherwise other people will be able to view previous requests.
 In general, Debugbar should only be used locally or at least restricted by IP.
 It's possible to pass a callback, which will receive the Request object, so you can determine access to the OpenHandler storage.
+If the callback needs the session or the authenticated user, add `web` to `debugbar.route_middleware`.
 
 ## Artisan commands
 

@@ -33,8 +33,8 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     protected ?int $lastMemoryUsage = null;
     protected bool|int $findSource = false;
     protected array $middleware = [];
-    protected bool $explainQuery = false;
-    protected bool $showQueryResult = false;
+    protected bool|\Closure $explainQuery = false;
+    protected bool|\Closure $showQueryResult = false;
     protected array $reflection = [];
     protected array $excludePaths = [];
     protected array $backtraceExcludePaths = [
@@ -135,17 +135,17 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     }
 
     /**
-     * Enable/disable the EXPLAIN queries
+     * Enable/disable the EXPLAIN queries, a Closure is resolved when collecting
      */
-    public function setExplainQuery(bool $enabled): void
+    public function setExplainQuery(bool|\Closure $enabled): void
     {
         $this->explainQuery = $enabled;
     }
 
     /**
-     * Enable/disable the EXPLAIN queries
+     * Enable/disable running the SELECT queries, a Closure is resolved when collecting
      */
-    public function setShowQueryResult(bool $enabled): void
+    public function setShowQueryResult(bool|\Closure $enabled): void
     {
         $this->showQueryResult = $enabled;
     }
@@ -498,6 +498,8 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         $totalTime = 0;
         $totalMemory = 0;
         $queries = $this->queries;
+        $explainQuery = $queries && value($this->explainQuery);
+        $showQueryResult = $queries && value($this->showQueryResult);
 
         $statements = [];
         $failedStatements = 0;
@@ -532,12 +534,12 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
 
             $explainModes = [];
             $isReadonly = $explain->isReadOnlyQuery($query['query'] ?? '');
-            $canRunQuery = $this->showQueryResult && $isReadonly;
+            $canRunQuery = $showQueryResult && $isReadonly;
             if ($canRunQuery) {
                 $explainModes[] = 'result';
             }
 
-            if ($isReadonly && $this->explainQuery && $explain->isRawExplainSupported($query['driver'], $query['bindings'])) {
+            if ($isReadonly && $explainQuery && $explain->isRawExplainSupported($query['driver'], $query['bindings'])) {
                 $explainModes[] = 'explain';
             }
 

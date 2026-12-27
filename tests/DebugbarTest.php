@@ -168,7 +168,6 @@ class DebugbarTest extends TestCase
     public function testIsStorageOpenReturnsFalseForEmptyClientIp()
     {
         $this->app['config']->set('debugbar.storage.open', null);
-        $this->resetStorageOpen();
 
         $request = Request::create('web/html', 'GET', server: ['REMOTE_ADDR' => '']);
 
@@ -206,7 +205,6 @@ class DebugbarTest extends TestCase
     public function testIsStorageOpenOnlyAllowsLocalAndPrivateIpsByDefault(string $ip, bool $expected)
     {
         $this->app['config']->set('debugbar.storage.open', null);
-        $this->resetStorageOpen();
 
         $request = Request::create('web/html', 'GET', server: ['REMOTE_ADDR' => $ip]);
 

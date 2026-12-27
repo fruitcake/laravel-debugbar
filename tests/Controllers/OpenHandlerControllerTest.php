@@ -11,7 +11,6 @@ class OpenHandlerControllerTest extends DebugbarTest
     public function testOpenHandlerReturnsStorageClosedMessageWhenStorageIsNotOpen(): void
     {
         $this->app['config']->set('debugbar.storage.open', false);
-        $this->resetStorageOpen();
 
         $response = $this->get('/_debugbar/open?op=find');
 
@@ -22,7 +21,6 @@ class OpenHandlerControllerTest extends DebugbarTest
     public function testOpenHandlerAllowsGetOpWithoutStorageOpen(): void
     {
         $this->app['config']->set('debugbar.storage.open', false);
-        $this->resetStorageOpen();
 
         // op=get is always allowed even without storage open
         $response = $this->get('/_debugbar/open');
@@ -33,7 +31,6 @@ class OpenHandlerControllerTest extends DebugbarTest
     public function testOpenHandlerWorksWhenStorageIsOpen(): void
     {
         $this->app['config']->set('debugbar.storage.open', true);
-        $this->resetStorageOpen();
         $this->ensureStorageDirectory();
 
         $response = $this->get('/_debugbar/open?op=find');
@@ -50,7 +47,6 @@ class OpenHandlerControllerTest extends DebugbarTest
 
             return $request->header('X-Debugbar-Token') === 'valid-token';
         });
-        $this->resetStorageOpen();
 
         // Without the header, callback returns false — storage is closed
         $response = $this->get('/_debugbar/open?op=find');
@@ -59,7 +55,6 @@ class OpenHandlerControllerTest extends DebugbarTest
         static::assertNotNull($receivedRequest);
 
         // With the header, callback returns true — storage is open
-        $this->resetStorageOpen();
         $this->ensureStorageDirectory();
         $response = $this->get('/_debugbar/open?op=find', ['X-Debugbar-Token' => 'valid-token']);
         $response->assertOk();
