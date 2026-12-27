@@ -87,13 +87,17 @@ return [
             'with_baseline' => env('DEBUGBAR_OPTIONS_MEMORY_WITH_BASELINE', false), // Set boot memory usage as memory peak baseline
             'precision' => (int) env('DEBUGBAR_OPTIONS_MEMORY_PRECISION', 0),       // Memory rounding precision
         ],
+        'exceptions' => [
+            'chain' => env('DEBUGBAR_OPTIONS_EXCEPTIONS_CHAIN', true), // Also show the previous exceptions
+        ],
         'auth' => [
             'show_name' => env('DEBUGBAR_OPTIONS_AUTH_SHOW_NAME', true),     // Also show the users name/email in the debugbar
             'show_guards' => env('DEBUGBAR_OPTIONS_AUTH_SHOW_GUARDS', true), // Show the guards that are used
         ],
         'gate' => [
             'trace' => false,      // Trace the origin of the Gate checks
-            'timeline' => env('DEBUGBAR_OPTIONS_GATE_TIMELINE', false),      // Add mails to the timeline
+            'exclude_paths' => [], // Paths to exclude from the trace. (in addition to defaults)
+            'timeline' => env('DEBUGBAR_OPTIONS_GATE_TIMELINE', false),      // Add the Gate checks to the timeline
         ],
         'db' => [
             'with_params'       => env('DEBUGBAR_OPTIONS_WITH_PARAMS', true),   // Render SQL with the parameters substituted
@@ -121,7 +125,7 @@ return [
             'timeline' => env('DEBUGBAR_OPTIONS_VIEWS_TIMELINE', true),                  // Add the views to the timeline
             'timeline_duration' => env('DEBUGBAR_OPTIONS_VIEWS_TIMELINE_DURATION', false),// Add the views duration on timeline (Experimental)
             'data' => env('DEBUGBAR_OPTIONS_VIEWS_DATA', false),                         // True for all data, 'keys' for only names, false for no parameters.
-            'group' => (int) env('DEBUGBAR_OPTIONS_VIEWS_GROUP', 50),                    // Group duplicate views. Pass value to auto-group, or true/false to force
+            'group' => env('DEBUGBAR_OPTIONS_VIEWS_GROUP', 50),                          // Group duplicate views. Pass value to auto-group, or true/false to force
             'exclude_paths' => [    // Add the paths which you don't want to appear in the views
                 'vendor/filament',   // Exclude Filament components by default
             ],
@@ -129,14 +133,10 @@ return [
         'inertia' => [
             'pages' => env('DEBUGBAR_OPTIONS_VIEWS_INERTIA_PAGES', 'js/Pages'),  // Path for Inertia views
         ],
-        'route' => [
-            'label' => env('DEBUGBAR_OPTIONS_ROUTE_LABEL', true),  // Show complete route on bar
-        ],
         'session' => [
             'masked' => [], // List of keys that are masked
         ],
         'symfony_request' => [
-            'label' => env('DEBUGBAR_OPTIONS_SYMFONY_REQUEST_LABEL', true),  // Show route on bar
             'masked' => [], // List of keys that are masked
         ],
         'events' => [
@@ -357,6 +357,7 @@ return [
      */
 
     'inject' => env('DEBUGBAR_INJECT', true),
+    'hide_empty_tabs' => env('DEBUGBAR_HIDE_EMPTY_TABS', true), // Hide tabs until they have content
 
     /*
      |--------------------------------------------------------------------------

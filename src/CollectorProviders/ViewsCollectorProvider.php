@@ -14,6 +14,10 @@ class ViewsCollectorProvider extends AbstractCollectorProvider
         $collectData = $options['data'] ?? false;
         $excludePaths = $options['exclude_paths'] ?? [];
         $group = $options['group'] ?? true;
+        if (!is_bool($group)) {
+            // A disabled option from the .env is cast to 0 in published configs
+            $group = (int) $group ?: false;
+        }
 
         $viewCollector = new ViewCollector($collectData, $excludePaths, $group);
 

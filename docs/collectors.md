@@ -277,18 +277,6 @@ This shows the current route and middleware.
 
 ![RouteCollector](img/route.png)
 
-<details><summary>config/debugbar.php</summary>
-
-```php
-    'options' => [
-        'route' => [
-            'label' => true,  // show complete route on bar
-        ],    
-    ],
-```
-
-</details>
-
 ## Exceptions { #exceptions }
 
 <!-- md:version v1.0 -->
