@@ -424,11 +424,30 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         }
 
         $this->queries[] = [
-            'sql' => (string) $message,
+            'sql' => $this->normalizeMessage($message),
             'type' => $type,
             'start' => microtime(true),
             ...(count($source) ? ['xdebug_link' => $source[0]] : []),
         ];
+    }
+
+    protected function normalizeMessage(mixed $message): string
+    {
+        if ($message === null) {
+            return 'null';
+        }
+
+        if (is_bool($message)) {
+            return $message ? 'true' : 'false';
+        }
+
+        if (is_scalar($message) || $message instanceof \Stringable) {
+            return (string) $message;
+        }
+
+        $json = json_encode($message, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        return $json !== false ? $json : '[' . get_debug_type($message) . ']';
     }
 
     /**

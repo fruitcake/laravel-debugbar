@@ -69,10 +69,15 @@ class QueryCollectorTest extends TestCase
         /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
         $collector = debugbar()->getCollector('queries');
         $collector->addMessage(42);
+        $collector->addMessage(['count' => 42]);
+        $collector->addMessage((object) ['count' => 42]);
+        $collector->addMessage(true);
+        $collector->addMessage(null);
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
-            $this->assertSame('42', $statement['sql']);
-        });
+        $this->assertSame(
+            ['42', '{"count":42}', '{"count":42}', 'true', 'null'],
+            Arr::pluck($collector->collect()['statements'], 'sql'),
+        );
     }
 
     public function testResultModeForSelectQuery(): void
