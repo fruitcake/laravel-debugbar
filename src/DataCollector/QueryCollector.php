@@ -278,13 +278,21 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     {
         $stack ??= debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS | DEBUG_BACKTRACE_PROVIDE_OBJECT, app('config')->get('debugbar.debug_backtrace_limit', 50));
 
+        $limit = is_int($this->findSource) ? $this->findSource : 5;
         $sources = [];
 
         foreach ($stack as $index => $trace) {
-            $sources[] = $this->parseTrace($index, $trace);
+            if ($source = $this->parseTrace($index, $trace)) {
+                $sources[] = $source;
+
+                // The other frames are not used
+                if (count($sources) >= $limit) {
+                    break;
+                }
+            }
         }
 
-        return array_slice(array_filter($sources), 0, is_int($this->findSource) ? $this->findSource : 5);
+        return $sources;
     }
 
     /**
@@ -385,6 +393,10 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
      */
     protected function findViewFromHash(string $hash): ?array
     {
+        if (isset($this->reflection['views'][$hash])) {
+            return $this->reflection['views'][$hash];
+        }
+
         $finder = app('view')->getFinder();
 
         if (isset($this->reflection['viewfinderViews'])) {
@@ -399,7 +411,7 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
 
         foreach ($property->getValue($finder) as $name => $path) {
             if (($xxh128Exists && hash('xxh128', 'v2' . $path) === $hash) || sha1('v2' . $path) === $hash) {
-                return [$name, $path];
+                return $this->reflection['views'][$hash] = [$name, $path];
             }
         }
 
