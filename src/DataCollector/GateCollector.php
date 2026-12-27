@@ -118,6 +118,10 @@ class GateCollector extends MessagesCollector implements Resettable
      */
     protected function findViewFromHash(string $hash): ?string
     {
+        if (isset($this->reflection['views'][$hash])) {
+            return $this->reflection['views'][$hash];
+        }
+
         $finder = app('view')->getFinder();
 
         if (isset($this->reflection['viewfinderViews'])) {
@@ -132,7 +136,7 @@ class GateCollector extends MessagesCollector implements Resettable
 
         foreach ($property->getValue($finder) as $name => $path) {
             if (($xxh128Exists && hash('xxh128', 'v2' . $path) === $hash) || sha1('v2' . $path) === $hash) {
-                return $path;
+                return $this->reflection['views'][$hash] = $path;
             }
         }
 

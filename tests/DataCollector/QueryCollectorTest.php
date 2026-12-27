@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
+use Fruitcake\LaravelDebugbar\DataCollector\QueryCollector;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
@@ -321,5 +322,36 @@ class QueryCollectorTest extends TestCase
             $this->assertSame(1, $collection['nb_failed_statements']);
             $this->assertSame(['SELECT * FROM missing_table'], array_column($collection['statements'], 'sql'));
         });
+    }
+
+    public function testBacktraceIsOnlyParsedUntilTheLimit(): void
+    {
+        $collector = new class extends QueryCollector {
+            public int $parsed = 0;
+
+            public function sources(array $stack): array
+            {
+                return $this->findSource($stack);
+            }
+
+            protected function parseTrace(int $index, array $trace): object|bool
+            {
+                $this->parsed++;
+
+                return parent::parseTrace($index, $trace);
+            }
+        };
+        $frame = fn(string $file): array => ['class' => 'Foo', 'function' => 'bar', 'line' => 1, 'file' => base_path($file)];
+        $stack = [$frame('vendor/laravel/framework/src/Illuminate/Database/Connection.php')];
+        for ($i = 1; $i <= 20; $i++) {
+            $stack[] = $frame("app/File{$i}.php");
+        }
+
+        $collector->setFindSource(true, []);
+        static::assertSame([1, 2, 3, 4, 5], array_column($collector->sources($stack), 'index'));
+        static::assertSame(6, $collector->parsed);
+
+        $collector->setFindSource(2, []);
+        static::assertSame([1, 2], array_column($collector->sources($stack), 'index'));
     }
 }
