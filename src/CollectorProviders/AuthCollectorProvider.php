@@ -14,7 +14,7 @@ class AuthCollectorProvider extends AbstractCollectorProvider
         $authCollector = new MultiAuthCollector($guards);
         $this->addCollector($authCollector);
 
-        $authCollector->setShowName($options['show_name'] ?? false);
-        $authCollector->setShowGuardsData($options['show_guards'] ?? true);
+        $authCollector->setShowName((bool) ($options['show_name'] ?? false));
+        $authCollector->setShowGuardsData((bool) ($options['show_guards'] ?? true));
     }
 }

@@ -14,8 +14,8 @@ class EventsCollectorCollectorProvider extends AbstractCollectorProvider
     {
         $startTime = $request->server('REQUEST_TIME_FLOAT');
 
-        $collectData = $options['data'] ?? false;
-        $collectListeners = $options['listeners'] ?? false;
+        $collectData = (bool) ($options['data'] ?? false);
+        $collectListeners = (bool) ($options['listeners'] ?? false);
         $excludedEvents = $options['excluded'] ?? [];
 
         $eventCollector = new EventCollector($startTime ? (float) $startTime : null);

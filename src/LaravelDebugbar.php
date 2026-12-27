@@ -208,9 +208,12 @@ class LaravelDebugbar extends DebugBar
         if ($config->get('debugbar.error_handler', false)) {
             // Get the error_level config, default to E_ALL
             $errorLevel = $config->get('debugbar.error_level', E_ALL);
+            if (!is_numeric($errorLevel)) {
+                $errorLevel = E_ALL;
+            }
 
             // set error handler with configured error reporting level
-            $this->prevErrorHandler = set_error_handler([$this, 'handleError'], $errorLevel);
+            $this->prevErrorHandler = set_error_handler([$this, 'handleError'], (int) $errorLevel);
         }
 
         $this->selectStorage($this);
@@ -356,15 +359,16 @@ class LaravelDebugbar extends DebugBar
         $renderer = new JavascriptRenderer($this, $baseUrl, $basePath);
 
         $config = config();
-        $renderer->setHideEmptyTabs($config->get('debugbar.hide_empty_tabs', true));
-        $renderer->setIncludeVendors($config->get('debugbar.include_vendors', true));
-        $renderer->setBindAjaxHandlerToFetch($config->get('debugbar.capture_ajax', true));
-        $renderer->setBindAjaxHandlerToXHR($config->get('debugbar.capture_ajax', true));
-        $renderer->setDeferDatasets($config->get('debugbar.defer_datasets', false));
-        $renderer->setUseDistFiles($config->get('debugbar.use_dist_files', true));
-        $renderer->setAjaxHandlerAutoShow($config->get('debugbar.ajax_handler_auto_show', true));
-        $renderer->setAjaxHandlerEnableTab($config->get('debugbar.ajax_handler_enable_tab', true));
-        $renderer->setAjaxHandlerCaptureStreamed($config->get('debugbar.capture_streamed', false));
+        $renderer->setHideEmptyTabs((bool) $config->get('debugbar.hide_empty_tabs', true));
+        $includeVendors = $config->get('debugbar.include_vendors', true);
+        $renderer->setIncludeVendors(is_numeric($includeVendors) ? (bool) $includeVendors : $includeVendors);
+        $renderer->setBindAjaxHandlerToFetch((bool) $config->get('debugbar.capture_ajax', true));
+        $renderer->setBindAjaxHandlerToXHR((bool) $config->get('debugbar.capture_ajax', true));
+        $renderer->setDeferDatasets((bool) $config->get('debugbar.defer_datasets', false));
+        $renderer->setUseDistFiles((bool) $config->get('debugbar.use_dist_files', true));
+        $renderer->setAjaxHandlerAutoShow((bool) $config->get('debugbar.ajax_handler_auto_show', true));
+        $renderer->setAjaxHandlerEnableTab((bool) $config->get('debugbar.ajax_handler_enable_tab', true));
+        $renderer->setAjaxHandlerCaptureStreamed((bool) $config->get('debugbar.capture_streamed', false));
         $renderer->setAjaxHandlerStreamedContentTypes($config->get('debugbar.streamed_content_types', ['text/event-stream']));
         $renderer->setTheme($config->get('debugbar.theme', 'auto'));
 
@@ -382,7 +386,7 @@ class LaravelDebugbar extends DebugBar
 
     public function shouldCollect(string $name, bool $default = true): bool
     {
-        return config('debugbar.collectors.' . $name, $default);
+        return (bool) config('debugbar.collectors.' . $name, $default);
     }
 
     /**
@@ -618,6 +622,11 @@ class LaravelDebugbar extends DebugBar
 
         if (is_string($open) && class_exists($open)) {
             return method_exists($open, 'resolve') && $open::resolve($request);
+        }
+
+        // Values like 1 or 0 from the .env are strings
+        if (is_string($open) && $open !== '') {
+            $open = filter_var($open, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         }
 
         if (is_bool($open)) {

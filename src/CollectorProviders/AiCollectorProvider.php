@@ -22,7 +22,7 @@ class AiCollectorProvider extends AbstractCollectorProvider
             return;
         }
 
-        $collector = new AiCollector($options['values'] ?? true);
+        $collector = new AiCollector((bool) ($options['values'] ?? true));
         $this->addCollector($collector);
 
         $events->listen(ToolInvoked::class, function (ToolInvoked $event) use ($collector): void {

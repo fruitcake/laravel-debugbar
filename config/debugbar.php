@@ -328,7 +328,8 @@ return [
      | To exclude notices, strict warnings, and deprecations:
      |   E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED & ~E_USER_DEPRECATED
      |
-     | Defaults to E_ALL (all errors).
+     | Defaults to E_ALL (all errors). The .env only supports the numeric value,
+     | eg. DEBUGBAR_ERROR_LEVEL=8191 to exclude deprecation warnings.
      |
      */
     'error_handler' => env('DEBUGBAR_ERROR_HANDLER', false),
