@@ -237,6 +237,40 @@ class QueryCollectorTest extends TestCase
         });
     }
 
+    #[\PHPUnit\Framework\Attributes\DataProvider('limitOptionsProvider')]
+    public function testLimitOptions(array $limits, int $shownQueries, int $queriesWithBindings): void
+    {
+        config(['debugbar.options.db' => $limits + ['backtrace' => false]]);
+        debugbar()->boot();
+
+        /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
+        $collector = debugbar()->getCollector('queries');
+
+        for ($i = 1; $i <= 510; $i++) {
+            $collector->addQuery(new QueryExecuted(
+                'SELECT * FROM users WHERE id = ?',
+                [$i],
+                0,
+                $this->app['db']->connection(),
+            ));
+        }
+
+        $queries = Arr::where($collector->collect()['statements'], fn(array $statement) => $statement['type'] === 'query');
+
+        $this->assertCount($shownQueries, $queries);
+        $this->assertCount($queriesWithBindings, array_filter(array_column($queries, 'params')));
+    }
+
+    public static function limitOptionsProvider(): array
+    {
+        return [
+            'both null' => [['soft_limit' => null, 'hard_limit' => null], 510, 510],
+            'soft limit null' => [['soft_limit' => null], 500, 500],
+            'hard limit null' => [['hard_limit' => null], 510, 100],
+            'omitted' => [[], 500, 100],
+        ];
+    }
+
     public function testFailedQueriesAreCountedAsExecutedAndFailed(): void
     {
         debugbar()->boot();
