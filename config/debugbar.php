@@ -272,6 +272,7 @@ return [
     | Add 'web' to route_middleware if the callback needs the session/user.
     | Leaving it to null will allow localhost and private network IPs
     | (eg. Docker/Sail or LAN) only. Set to false to disable it completely.
+    | Behind a proxy or tunnel, this requires the TrustProxies middleware to be configured.
     */
     'storage' => [
         'enabled'    => env('DEBUGBAR_STORAGE_ENABLED', true),

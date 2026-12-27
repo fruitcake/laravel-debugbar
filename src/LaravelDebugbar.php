@@ -609,6 +609,14 @@ class LaravelDebugbar extends DebugBar
             return $open;
         }
 
+        // Behind a proxy that is not trusted, the client IP is the (often private) IP of the proxy itself
+        if (
+            ($request->headers->has('X-Forwarded-For') || $request->headers->has('Forwarded'))
+            && !$request->isFromTrustedProxy()
+        ) {
+            return false;
+        }
+
         try {
             // Allow localhost and private network (eg. Docker/Sail) requests when not explicitly allowed/disallowed.
             // Newer symfony/http-foundation also matches IPv4-mapped IPv6 addresses against IPv4 ranges,
