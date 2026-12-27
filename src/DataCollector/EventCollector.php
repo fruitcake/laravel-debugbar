@@ -42,13 +42,13 @@ class EventCollector extends TimeDataCollector
             }
         }
 
-        if (! $this->collectValues) {
+        if (! $this->collectValues && ! $this->collectListeners) {
             $this->addMeasure($name, $currentTime, $currentTime, [], null, $eventClass);
 
             return;
         }
 
-        $params = $data;
+        $params = $this->collectValues ? $data : [];
 
         if ($this->collectListeners) {
             $params['listeners'] = Event::getListeners($name);

@@ -516,6 +516,11 @@ class LaravelDebugbar extends DebugBar
         }
 
         if ($response->isRedirection()) {
+            // Without storage, all data would be added to the cookie, which is too large for browsers
+            if (!$this->isDataPersisted() && $httpDriver instanceof LaravelHttpDriver) {
+                return $response;
+            }
+
             try {
                 $this->stackData();
             } catch (Exception $e) {
@@ -663,7 +668,13 @@ class LaravelDebugbar extends DebugBar
      */
     protected function isDebugbarRequest(Request $request): bool
     {
-        return $request->is(config('debugbar.route_prefix') . '*');
+        $prefix = trim((string) config('debugbar.route_prefix'), '/');
+        if ($prefix === '') {
+            // Every path matches an empty prefix
+            return $request->routeIs('debugbar.*');
+        }
+
+        return $request->is($prefix . '*');
     }
 
     protected function isJsonRequest(Request $request): bool
@@ -901,7 +912,7 @@ class LaravelDebugbar extends DebugBar
             switch ($driver) {
                 case 'pdo':
                     $connection = $config->get('debugbar.storage.connection');
-                    $table = $this->app['db']->getTablePrefix() . 'phpdebugbar';
+                    $table = $this->app['db']->connection($connection)->getTablePrefix() . 'phpdebugbar';
                     $pdo = $this->app['db']->connection($connection)->getPdo();
                     $storage = new PdoStorage($pdo, $table);
                     break;
