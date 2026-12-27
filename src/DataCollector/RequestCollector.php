@@ -72,7 +72,7 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
         $argv = new ArgvInput();
         $command = $argv->getFirstArgument();
         $commands = Artisan::all();
-        $commandClass = $commands[$command] ?? null;
+        $commandClass = $command !== null ? ($commands[$command] ?? null) : null;
 
         $data = [
             'method' => 'CLI',

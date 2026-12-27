@@ -67,7 +67,7 @@ class ConfigEnvValuesTest extends TestCase
         $response = $this->get('web/html')->assertOk();
 
         static::assertStringContainsString('Laravel Debugbar Widget', $response->getContent());
-        static::assertSame(0, debugbar()->getData()['exceptions']['count']);
+        static::assertSame([], array_column(debugbar()->getData()['exceptions']['exceptions'], 'message'));
     }
 
     public function testZeroDisablesACollector(): void
