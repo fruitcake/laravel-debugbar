@@ -503,6 +503,7 @@ class LaravelDebugbar extends DebugBar
         if ($config->get('debugbar.clockwork') && ! $this->hasCollector('clockwork')) {
             try {
                 $clockworkCollector = new ClockworkCollector($request, $response);
+                $clockworkCollector->addMaskedKeys(RequestCollectorProvider::getMaskedKeys($config->get('debugbar.options.symfony_request', [])));
                 $this->addCollector($clockworkCollector);
             } catch (Exception $e) {
                 $this->addCollectorException('Cannot add ClockworkCollector', $e);
