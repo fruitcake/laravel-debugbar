@@ -12,7 +12,7 @@ class CacheCollectorProvider extends AbstractCollectorProvider
 {
     public function __invoke(Request $request, Dispatcher $events, array $options): void
     {
-        $collectValues = $options['values'] ?? false;
+        $collectValues = (bool) ($options['values'] ?? false);
         $startTime = (float) $request->server('REQUEST_TIME_FLOAT');
         $cacheCollector = new CacheCollector($startTime, $collectValues);
         $this->addCollector($cacheCollector);

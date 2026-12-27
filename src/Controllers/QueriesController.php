@@ -53,7 +53,8 @@ class QueriesController
             ]);
         }
 
-        if (config('debugbar.options.db.explain') !== true) {
+        $explainEnabled = config('debugbar.options.db.explain');
+        if (is_array($explainEnabled) || !$explainEnabled) {
             return response()->json([
                 'success' => false,
                 'message' => 'EXPLAIN is currently disabled in the Debugbar.',

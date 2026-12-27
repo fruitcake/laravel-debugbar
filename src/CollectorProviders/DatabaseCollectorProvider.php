@@ -28,12 +28,12 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
         }
 
         $options += ['soft_limit' => 100, 'hard_limit' => 500];
-        $queryCollector->setLimits($options['soft_limit'], $options['hard_limit']);
-        $queryCollector->setDurationBackground($options['duration_background'] ?? true);
+        $queryCollector->setLimits((int) $options['soft_limit'], (int) $options['hard_limit']);
+        $queryCollector->setDurationBackground((bool) ($options['duration_background'] ?? true));
 
         $threshold = $options['slow_threshold'] ?? false;
         if ($threshold && !($options['only_slow_queries'] ?? true)) {
-            $queryCollector->setSlowThreshold($threshold);
+            $queryCollector->setSlowThreshold((float) $threshold);
         }
 
         if ($options['with_params'] ?? true) {
@@ -59,7 +59,8 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
         // Check the storage access when collecting, because the middleware (eg. TrustProxies) has not run yet
         $isStorageOpen = fn(): bool => $this->debugbar->isStorageOpen(request());
 
-        if (($options['explain'] ?? false) === true) {
+        $explain = $options['explain'] ?? false;
+        if (!is_array($explain) && $explain) {
             $queryCollector->enableQueryActionWhen('explain', $isStorageOpen);
         }
 
