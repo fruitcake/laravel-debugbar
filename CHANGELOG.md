@@ -1,15 +1,81 @@
 # Changelog
 
+## v4.4.6 - 2026-12-27
+
+### What's Changed
+
+* Fix dead Twig docs link in usage docs by @Solimansorks in https://github.com/fruitcake/laravel-debugbar/pull/2106
+* Fix typos in comments by @JayPokale in https://github.com/fruitcake/laravel-debugbar/pull/2113
+* Remove unmatched phpstan ignore in RequestCollector by @clfer in https://github.com/fruitcake/laravel-debugbar/pull/2110
+* Use --no-blocking only for the Laravel 11 CI jobs by @clfer in https://github.com/fruitcake/laravel-debugbar/pull/2111
+* Wait for the Livewire request in LivewireBrowserTest::testLivewireCollectsView by @clfer in https://github.com/fruitcake/laravel-debugbar/pull/2109
+* Fix typos in documentation by @hamidzr in https://github.com/fruitcake/laravel-debugbar/pull/2108
+* Keep IPv4-mapped LAN addresses out of the default storage.open check by @eastagile-tracker in https://github.com/fruitcake/laravel-debugbar/pull/2107
+* Store failed queue jobs before the next job starts by @lazerg in https://github.com/fruitcake/laravel-debugbar/pull/2105
+* Fix job class resolution for Laravel 11 compatibility by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2117
+* Upgrade old error handling code, by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2116
+* Update VarDumper handler to include missing label parameter by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2115
+* Refactor debug toolbar methods for clarity by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2118
+* Fix nested props and page link in the Inertia tab by @skybleak333 in https://github.com/fruitcake/laravel-debugbar/pull/2123
+* Don't load large HTTP client responses into memory by @skybleak333 in https://github.com/fruitcake/laravel-debugbar/pull/2124
+* Reset the Gate, AI and Clockwork collectors between requests by @skybleak333 in https://github.com/fruitcake/laravel-debugbar/pull/2122
+* Add shouldBeStrict toggle to Models tab by @rabbybubun in https://github.com/fruitcake/laravel-debugbar/pull/2121
+* Count failed queries in the query totals by @farisbasha in https://github.com/fruitcake/laravel-debugbar/pull/2120
+* Read the log level from the entry header in LogsCollector by @manch1915 in https://github.com/fruitcake/laravel-debugbar/pull/2119
+* Remove laravel/pint, laravel/pao, and laravel/pail by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2125
+* Fix memory reset_peak option being ignored by @monlex13 in https://github.com/fruitcake/laravel-debugbar/pull/2134
+* Format route action values so unit enum group attributes keep the dataset valid by @clean99 in https://github.com/fruitcake/laravel-debugbar/pull/2132
+* Show laravel.log in the Logs tab when no file is configured by @clean99 in https://github.com/fruitcake/laravel-debugbar/pull/2131
+* Keep query counts stable across repeated collections by @TosunDebug in https://github.com/fruitcake/laravel-debugbar/pull/2127
+* Link the called Livewire action in the Route and Request tabs by @farisbasha in https://github.com/fruitcake/laravel-debugbar/pull/2126
+* Bump minimatch, eslint, @typescript-eslint/eslint-plugin, @typescript-eslint/parser, @typescript-eslint/utils and @typescript-eslint/typescript-estree by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2114
+* Fix query soft and hard limits set to null being ignored by @clean99 in https://github.com/fruitcake/laravel-debugbar/pull/2135
+* Handle array and object messages in QueryCollector::addMessage by @imabbas8 in https://github.com/fruitcake/laravel-debugbar/pull/2139
+* Show failed queries from included views in the Queries tab by @clean99 in https://github.com/fruitcake/laravel-debugbar/pull/2130
+* Do not inject on compressed responses by @jnoordsij in https://github.com/fruitcake/laravel-debugbar/pull/2129
+* Skip transaction events while Debugbar is disabled by @imabbas8 in https://github.com/fruitcake/laravel-debugbar/pull/2138
+* Don't store an empty context for unlabeled captured dumps by @clean99 in https://github.com/fruitcake/laravel-debugbar/pull/2136
+* Bump postcss-selector-parser from 7.1.6 to 7.2.1 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2128
+* Bump cross-spawn from 7.0.6 to 7.1.2 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2112
+* Test on PHP 8.6 by @jnoordsij in https://github.com/fruitcake/laravel-debugbar/pull/2091
+* Check storage access per request by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2140
+* Pass the original file to the previous error handler by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2148
+* Do not serialize cache values when they are not collected by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2147
+* Stop parsing the backtrace when enough sources are found by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2146
+* Apply the strict mode toggle for each Octane request by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2145
+* Fix config options that did not have the expected effect by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2144
+* Do not offer to run SELECT queries that modify data by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2142
+* Mask more credentials in the Clockwork and config data by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2141
+* Accept string values from the .env in the config by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2143
+
+### New Contributors
+
+* @Solimansorks made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2106
+* @JayPokale made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2113
+* @clfer made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2110
+* @hamidzr made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2108
+* @eastagile-tracker made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2107
+* @skybleak333 made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2123
+* @rabbybubun made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2121
+* @farisbasha made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2120
+* @manch1915 made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2119
+* @monlex13 made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2134
+* @clean99 made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2132
+* @TosunDebug made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2127
+* @imabbas8 made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/2139
+
+**Full Changelog**: https://github.com/fruitcake/laravel-debugbar/compare/v4.4.5...v4.4.6
+
 ## v4.4.5 - 2026-10-28
 
 ### What's Changed
 
 * Improve error handling for cache deletion by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2092
 * Fix wildcard branch pattern in livewire-tests.yml by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2095
-* Bump postcss-selector-parser from 7.1.4 to 7.1.6 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2096
+* Bump postcss-selector-parser from 7.1.4 to 7.1.6 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2096
 * Remove laravel/ai from dev dependencies on livewire, bump actions by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2099
-* Bump brace-expansion from 5.0.8 to 5.0.12 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2097
-* Bump source-map-js from 1.2.1 to 1.2.2 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2098
+* Bump brace-expansion from 5.0.8 to 5.0.12 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2097
+* Bump source-map-js from 1.2.1 to 1.2.2 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2098
 * Fix livewire3 components by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2102
 
 **Full Changelog**: https://github.com/fruitcake/laravel-debugbar/compare/v4.4.4...v4.4.5
@@ -18,7 +84,7 @@
 
 ### What's Changed
 
-* Bump @humanfs/node from 0.16.7 to 0.16.8 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2084
+* Bump @humanfs/node from 0.16.7 to 0.16.8 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2084
 * Flatten ViewErrorBag/MessageBag with a caster so messages survive max_depth by @AdilAzhariOmsan in https://github.com/fruitcake/laravel-debugbar/pull/2085
 * Clarify wording about local ips, tweak ipv6 check by @barryvdh and @SecFathy in https://github.com/fruitcake/laravel-debugbar/pull/2087
 * Fix encoded route params by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2089
@@ -53,9 +119,9 @@
 ### What's Changed
 
 * Link Livewire single- and multi-file components to their source by @hugomyb in https://github.com/fruitcake/laravel-debugbar/pull/2076
-* Bump postcss from 8.5.15 to 8.5.25 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2072
+* Bump postcss from 8.5.15 to 8.5.25 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2072
 * Allow explain queries with comments at the beginning by @sysdev34-wq in https://github.com/fruitcake/laravel-debugbar/pull/2075
-* Bump esbuild from 0.27.2 to 0.28.1 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2057
+* Bump esbuild from 0.27.2 to 0.28.1 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2057
 * Update skills by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2077
 
 ### New Contributors
@@ -73,7 +139,7 @@
 * Fix font size on query explain/rerun popup table by @ssw1cblarrion in https://github.com/fruitcake/laravel-debugbar/pull/2066
 * Fix truncated nested Inertia props by @amrachraf6699 in https://github.com/fruitcake/laravel-debugbar/pull/2068
 * Add error handling for IP check in LaravelDebugbar by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2071
-* Bump brace-expansion, @antfu/eslint-config and eslint by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2069
+* Bump brace-expansion, @antfu/eslint-config and eslint by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2069
 * Return false when the client IP check fails in isStorageOpen by @lazerg in https://github.com/fruitcake/laravel-debugbar/pull/2074
 
 ### New Contributors
@@ -93,7 +159,7 @@
 
 * Fix method naming in debugbar usage examples by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2052
 * Add collector name to events on TimeCollectorProvider by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2054
-* Bump js-yaml from 4.1.1 to 4.3.0 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2059
+* Bump js-yaml from 4.1.1 to 4.3.0 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2059
 * Feature/add ai collector by @NielsSmits1 in https://github.com/fruitcake/laravel-debugbar/pull/2061
 * Feat capture streaming by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2062
 * Allow non-string messages in QueryCollector::addMessage by @lazerg in https://github.com/fruitcake/laravel-debugbar/pull/2060
@@ -122,7 +188,7 @@ Debugbar now detects the CSP nonce when using Vite CSP or Spatie CSP
 * Integrate Vite CSP nonce into LaravelDebugbar by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2044
 * Update Composer configuration in integration tests by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2047
 * Delay, detect and reset CSP by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2048
-* Bump postcss from 8.5.6 to 8.5.15 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2046
+* Bump postcss from 8.5.6 to 8.5.15 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2046
 * migrate phpunit by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2049
 * Fix helpers docs by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2050
 
@@ -164,7 +230,7 @@ Adds a flag `DEBUGBAR_FORCE_ALLOW_ENABLE=true` to boot debugbar on production/no
 
 ### What's Changed
 
-* Bump lodash from 4.17.23 to 4.18.1 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2021
+* Bump lodash from 4.17.23 to 4.18.1 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2021
 * Fix broken links in README by @fadez in https://github.com/fruitcake/laravel-debugbar/pull/2022
 * Bump version, update tests by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2024
 * feat: add editor links to SQL query backtrace entries by @shaffe-fr in https://github.com/fruitcake/laravel-debugbar/pull/2020
@@ -189,7 +255,7 @@ Adds a flag `DEBUGBAR_FORCE_ALLOW_ENABLE=true` to boot debugbar on production/no
 ### What's Changed
 
 * Fix custom types support on QueryCollector addMessage by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2017
-* [RequestCollector] Format middleware var by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2019
+* \[RequestCollector\] Format middleware var by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2019
 
 **Full Changelog**: https://github.com/fruitcake/laravel-debugbar/compare/v4.2.2...v4.2.3
 
@@ -222,11 +288,11 @@ This releases adds a skill for Laravel Boost. You can install it by re-running b
 
 * Fix octane docs by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2000
 * fix: InertiaCollector duplicate page on XHR. by @Karagiannidis in https://github.com/fruitcake/laravel-debugbar/pull/2003
-* Bump flatted from 3.3.3 to 3.4.2 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2004
+* Bump flatted from 3.3.3 to 3.4.2 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2004
 * Add exception and logs handling in Clockwork by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2002
 * Fix clockwork support by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2001
 * Add model filename to query statement output by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/2006
-* Bump picomatch from 4.0.3 to 4.0.4 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/2007
+* Bump picomatch from 4.0.3 to 4.0.4 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/2007
 * Custom type on QueryCollector messages by @ssw1cblarrion in https://github.com/fruitcake/laravel-debugbar/pull/2009
 * Add find/get storage commands + Boost skill by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2010
 * Add query cli command + skill by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/2011
@@ -279,7 +345,7 @@ This releases adds a skill for Laravel Boost. You can install it by re-running b
 ### What's Changed
 
 * Fix CSS typo: `border-botton` → `border-bottom` by @Copilot in https://github.com/fruitcake/laravel-debugbar/pull/1975
-* Bump minimatch by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/1973
+* Bump minimatch by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/1973
 * Cast database name to string in QueryCollector for null values by @b8ne in https://github.com/fruitcake/laravel-debugbar/pull/1979
 * Check privateIp instead of localhost range by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1977
 * Fix typo on comment by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/1978
@@ -291,7 +357,7 @@ This releases adds a skill for Laravel Boost. You can install it by re-running b
 * use json formatter by default by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1984
 * Tweak open storage / query explain checks by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1985
 * Easy collector getter from `debugbar()` helper by @ssw1cblarrion in https://github.com/fruitcake/laravel-debugbar/pull/1989
-* [QueryCollector] Support file info on addMessage method by @ssw1cblarrion in https://github.com/fruitcake/laravel-debugbar/pull/1988
+* \[QueryCollector\] Support file info on addMessage method by @ssw1cblarrion in https://github.com/fruitcake/laravel-debugbar/pull/1988
 * Use highlight on popup title for query result/explain by @parallels999 in https://github.com/fruitcake/laravel-debugbar/pull/1986
 * Quick fixes by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1990
 * Tweak boot check by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1991
@@ -455,7 +521,7 @@ Check the https://github.com/fruitcake/laravel-debugbar/blob/master/UPGRADE.md f
 * Fix 4.x queries by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1832
 * Remove deprecations, tweak default config by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1833
 * Always render widget in footer by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1834
-* Fix null handling quoting in emulateQuote[QueryCollector] by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/1835
+* Fix null handling quoting in emulateQuote\[QueryCollector\] by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/1835
 * Update workflows / tools, add static analyses, fix some errors by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1836
 * Revert event config by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1837
 * Remove socket storage by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1839
@@ -496,7 +562,7 @@ Check the https://github.com/fruitcake/laravel-debugbar/blob/master/UPGRADE.md f
 * Add casters for heavy objects by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1874
 * Fix tests by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1876
 * TWeak livewire properties by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1877
-* Move namespace to Fruitcake\LaravelDebugbar by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1875
+* Move namespace to Fruitcake\\LaravelDebugbar by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1875
 * Replace old package name by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1878
 * Fix explain option access in DatabaseCollectorProvider by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/1879
 * Update .gitattributes by @erikn69 in https://github.com/fruitcake/laravel-debugbar/pull/1881
@@ -536,7 +602,7 @@ Check the https://github.com/fruitcake/laravel-debugbar/blob/master/UPGRADE.md f
 * Use cookies instead of session, events instead of middleware by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1914
 * Update tests for Livewire 3 and 4 by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1918
 * collect on terminate by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1919
-* Bump lodash from 4.17.21 to 4.17.23 by @dependabot[bot] in https://github.com/fruitcake/laravel-debugbar/pull/1920
+* Bump lodash from 4.17.21 to 4.17.23 by @dependabot\[bot\] in https://github.com/fruitcake/laravel-debugbar/pull/1920
 * Restore ulid requestids by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1921
 * Use openhandler http driver, set etag by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1922
 * Check if params table is set by @barryvdh in https://github.com/fruitcake/laravel-debugbar/pull/1923
@@ -549,7 +615,7 @@ Check the https://github.com/fruitcake/laravel-debugbar/blob/master/UPGRADE.md f
 
 * @szepeviktor made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/1264
 * @jbidad made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/1392
-* @dependabot[bot] made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/1920
+* @dependabot\[bot\] made their first contribution in https://github.com/fruitcake/laravel-debugbar/pull/1920
 
 **Full Changelog**: https://github.com/fruitcake/laravel-debugbar/compare/v3.16.3...v4.0.0
 
@@ -742,7 +808,7 @@ Check the https://github.com/fruitcake/laravel-debugbar/blob/master/UPGRADE.md f
 * Hide empty tabs by default by @barryvdh in https://github.com/barryvdh/laravel-debugbar/pull/1711
 * Combine route info with Request by @barryvdh in https://github.com/barryvdh/laravel-debugbar/pull/1720
 * fix: The log is not processed correctly when it consists of multiple lines. by @uniho in https://github.com/barryvdh/laravel-debugbar/pull/1721
-* [WIP] Use php-debugbar dark theme, move to variables by @barryvdh in https://github.com/barryvdh/laravel-debugbar/pull/1717
+* \[WIP\] Use php-debugbar dark theme, move to variables by @barryvdh in https://github.com/barryvdh/laravel-debugbar/pull/1717
 * Remove openhandler overrides by @barryvdh in https://github.com/barryvdh/laravel-debugbar/pull/1723
 * Drop Lumen And Laravel 9 by @barryvdh in https://github.com/barryvdh/laravel-debugbar/pull/1725
 * Use tooltip for Laravel collector by @barryvdh in https://github.com/barryvdh/laravel-debugbar/pull/1724
