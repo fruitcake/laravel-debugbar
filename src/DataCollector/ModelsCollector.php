@@ -20,6 +20,14 @@ class ModelsCollector extends ObjectCountCollector implements AssetProvider
         parent::__construct('models');
     }
 
+    /**
+     * @param array<string, bool> $overrides Settings overridden via the toggle cookie
+     */
+    public function setStrictModeOverrides(array $overrides): void
+    {
+        $this->strictModeOverrides = $overrides;
+    }
+
     public function collect(): array
     {
         $data = parent::collect();
