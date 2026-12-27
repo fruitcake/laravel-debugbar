@@ -7,6 +7,7 @@ namespace Fruitcake\LaravelDebugbar\Tests;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 
@@ -69,6 +70,25 @@ class CollectJobsTest extends TestCase
         $succeeded = $records['from succeeding job'];
         static::assertSame(['from succeeding job'], array_column($succeeded['messages']['messages'], 'message'));
         static::assertSame(0, $succeeded['exceptions']['count']);
+    }
+
+    public function testTransactionEventsAreNotCollectedWhileDebugbarIsDisabled()
+    {
+        debugbar()->enable();
+        debugbar()->boot();
+        DB::connection()->getPdo();
+        $collector = debugbar()->getCollector('queries');
+        $collector->reset();
+        $before = count($collector->collect()['statements']);
+
+        // Between jobs the worker polls the queue with Debugbar disabled;
+        // those idle polls must not leak into the next job's record.
+        debugbar()->disable();
+        DB::beginTransaction();
+        DB::commit();
+        debugbar()->enable();
+
+        static::assertCount($before, $collector->collect()['statements']);
     }
 
     protected function createJobsTable()
