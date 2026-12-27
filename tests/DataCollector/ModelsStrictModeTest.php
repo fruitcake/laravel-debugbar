@@ -6,8 +6,11 @@ namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use Fruitcake\LaravelDebugbar\DataCollector\ModelsCollector;
 use Fruitcake\LaravelDebugbar\Support\ModelStrictMode;
+use Fruitcake\LaravelDebugbar\Support\Octane\ResetDebugbar;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Laravel\Octane\Events\RequestReceived;
 
 class ModelsStrictModeTest extends TestCase
 {
@@ -68,5 +71,34 @@ class ModelsStrictModeTest extends TestCase
         static::assertFalse($data['strict_mode']['settings']['prevent_accessing_missing_attributes']['overridden']);
         static::assertSame('PhpDebugBar.Widgets.LaravelModelsWidget', $collector->getWidgets()['models']['widget']);
         static::assertArrayHasKey('js', $collector->getAssets());
+    }
+
+    public function testOctaneAppliesTheToggleForEachRequest(): void
+    {
+        if (!class_exists(RequestReceived::class)) {
+            static::markTestSkipped('Octane is not installed');
+        }
+
+        config(['debugbar.enabled' => true, 'debugbar.options.models.strict_mode_toggle' => true]);
+        $this->app->instance('env', 'local');
+        (new \ReflectionProperty($this->app, 'isRunningInConsole'))->setValue($this->app, false);
+        Model::shouldBeStrict(true);
+
+        $receive = function (array $cookies): array {
+            $request = Request::create('/', cookies: $cookies);
+            (new ResetDebugbar())->handle(new RequestReceived($this->app, $this->app, $request));
+
+            return debugbar()->getCollector('models')->collect()['strict_mode']['settings']['prevent_lazy_loading'];
+        };
+        debugbar();
+
+        $settings = $receive([ModelStrictMode::COOKIE => '{"prevent_lazy_loading":false}']);
+        static::assertFalse(Model::preventsLazyLoading());
+        static::assertTrue($settings['overridden']);
+
+        // The next request is from someone else
+        $settings = $receive([]);
+        static::assertTrue(Model::preventsLazyLoading());
+        static::assertFalse($settings['overridden']);
     }
 }
