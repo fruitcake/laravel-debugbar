@@ -28,6 +28,10 @@ jobs:
         exclude:
           - laravel: ^13
             php: 8.2
+          - laravel: ^12
+            php: 8.6
+          - laravel: ^11
+            php: 8.6
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.dependency-version }}
 
