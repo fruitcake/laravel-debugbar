@@ -13,6 +13,19 @@ class RequestCollectorProvider extends AbstractCollectorProvider
 {
     public function __invoke(Dispatcher $events, Request $request, array $options): void
     {
+        $requestCollector = new RequestCollector($request);
+        $requestCollector->addMaskedKeys(static::getMaskedKeys($options));
+
+        $this->addCollector($requestCollector);
+
+        $events->listen(ResponsePrepared::class, fn(ResponsePrepared $e) => $requestCollector->setResponse($e->response));
+    }
+
+    /**
+     * Get the keys to mask in the request and session data
+     */
+    public static function getMaskedKeys(array $options): array
+    {
         $sessionHiddens = (array) config('debugbar.options.session.hiddens', []);
         $sessionMasked = (array) config('debugbar.options.session.masked', []);
 
@@ -26,12 +39,6 @@ class RequestCollectorProvider extends AbstractCollectorProvider
 
         $masked = array_merge((array) ($options['masked'] ?? []), $sessionMasked);
 
-        $requestCollector = new RequestCollector($request);
-        $requestCollector->addMaskedKeys($hiddens);
-        $requestCollector->addMaskedKeys($masked);
-
-        $this->addCollector($requestCollector);
-
-        $events->listen(ResponsePrepared::class, fn(ResponsePrepared $e) => $requestCollector->setResponse($e->response));
+        return array_merge($hiddens, $masked);
     }
 }

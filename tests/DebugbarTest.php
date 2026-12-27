@@ -222,4 +222,18 @@ class DebugbarTest extends TestCase
 
         return $debugbar->collectMetaData();
     }
+
+    public function testClockworkUsesTheMaskedKeys()
+    {
+        $this->app['config']->set('debugbar.clockwork', true);
+        $this->app['config']->set('debugbar.options.symfony_request.masked', ['iban']);
+        $this->app['config']->set('debugbar.options.session.masked', ['bsn']);
+
+        $this->call('GET', 'web/plain?iban=NL00BANK0123456789&bsn=123456782&page=2');
+
+        $data = debugbar()->getData()['clockwork']['getData'];
+        static::assertSame('NL***89', $data['iban']);
+        static::assertSame('12***', $data['bsn']);
+        static::assertSame('2', $data['page']);
+    }
 }
