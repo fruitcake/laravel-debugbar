@@ -269,8 +269,10 @@ return [
     | Warning: Enabling storage.open will allow everyone to access previous
     | request, do not enable open storage in publicly available environments!
     | Specify a callback if you want to limit based on IP or authentication.
+    | Add 'web' to route_middleware if the callback needs the session/user.
     | Leaving it to null will allow localhost and private network IPs
     | (eg. Docker/Sail or LAN) only. Set to false to disable it completely.
+    | Behind a proxy or tunnel, this requires the TrustProxies middleware to be configured.
     */
     'storage' => [
         'enabled'    => env('DEBUGBAR_STORAGE_ENABLED', true),

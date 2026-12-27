@@ -35,6 +35,8 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     protected array $middleware = [];
     protected bool $explainQuery = false;
     protected bool $showQueryResult = false;
+    /** @var array{explain?: \Closure(): bool, result?: \Closure(): bool} */
+    protected array $queryActionChecks = [];
     protected array $reflection = [];
     protected array $excludePaths = [];
     protected array $backtraceExcludePaths = [
@@ -140,6 +142,7 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     public function setExplainQuery(bool $enabled): void
     {
         $this->explainQuery = $enabled;
+        unset($this->queryActionChecks['explain']);
     }
 
     /**
@@ -148,6 +151,19 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     public function setShowQueryResult(bool $enabled): void
     {
         $this->showQueryResult = $enabled;
+        unset($this->queryActionChecks['result']);
+    }
+
+    /**
+     * Enable the EXPLAIN or result action when the check passes, resolved when collecting.
+     * Calling setExplainQuery() or setShowQueryResult() afterwards takes precedence.
+     *
+     * @param 'explain'|'result' $action
+     * @param \Closure(): bool   $check
+     */
+    public function enableQueryActionWhen(string $action, \Closure $check): void
+    {
+        $this->queryActionChecks[$action] = $check;
     }
 
     /**
@@ -498,6 +514,10 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         $totalTime = 0;
         $totalMemory = 0;
         $queries = $this->queries;
+        $explainCheck = $this->queryActionChecks['explain'] ?? null;
+        $resultCheck = $this->queryActionChecks['result'] ?? null;
+        $explainQuery = $this->explainQuery || ($queries && $explainCheck && $explainCheck());
+        $showQueryResult = $this->showQueryResult || ($queries && $resultCheck && $resultCheck());
 
         $statements = [];
         $failedStatements = 0;
@@ -532,12 +552,12 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
 
             $explainModes = [];
             $isReadonly = $explain->isReadOnlyQuery($query['query'] ?? '');
-            $canRunQuery = $this->showQueryResult && $isReadonly;
+            $canRunQuery = $showQueryResult && $isReadonly;
             if ($canRunQuery) {
                 $explainModes[] = 'result';
             }
 
-            if ($isReadonly && $this->explainQuery && $explain->isRawExplainSupported($query['driver'], $query['bindings'])) {
+            if ($isReadonly && $explainQuery && $explain->isRawExplainSupported($query['driver'], $query['bindings'])) {
                 $explainModes[] = 'explain';
             }
 

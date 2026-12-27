@@ -56,12 +56,15 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
             $queryCollector->setBacktraceEditorLinks(true);
         }
 
-        if (($options['explain'] ?? false) === true && $this->debugbar->isStorageOpen($request)) {
-            $queryCollector->setExplainQuery(true);
+        // Check the storage access when collecting, because the middleware (eg. TrustProxies) has not run yet
+        $isStorageOpen = fn(): bool => $this->debugbar->isStorageOpen(request());
+
+        if (($options['explain'] ?? false) === true) {
+            $queryCollector->enableQueryActionWhen('explain', $isStorageOpen);
         }
 
-        if (($options['show_query_result'] ?? false) && $this->debugbar->isStorageOpen($request)) {
-            $queryCollector->setShowQueryResult(true);
+        if ($options['show_query_result'] ?? false) {
+            $queryCollector->enableQueryActionWhen('result', $isStorageOpen);
         }
 
         $this->addCollector($queryCollector);

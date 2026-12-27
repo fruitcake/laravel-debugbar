@@ -12,7 +12,6 @@ class QueriesControllerTest extends DebugbarTest
     {
         $this->app['config']->set('debugbar.storage.open', false);
         $this->app['config']->set('debugbar.options.db.explain', true);
-        $this->resetStorageOpen();
 
         $response = $this->postJson('/_debugbar/queries/explain', [
             'id' => 'uuid123',

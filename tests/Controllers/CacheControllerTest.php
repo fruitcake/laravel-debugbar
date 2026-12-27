@@ -36,7 +36,6 @@ class CacheControllerTest extends DebugbarTest
     public function testItRejectsRequestWhenStorageIsNotOpen(): void
     {
         $this->app['config']->set('debugbar.storage.open', false);
-        $this->resetStorageOpen();
 
         $key = 'test-key';
         Cache::put($key, 'test-value');

@@ -86,6 +86,9 @@ class LaravelDebugbar extends DebugBar
 
     protected ?bool $enabled = null;
 
+    /**
+     * Overrides the storage access when set, the result of isStorageOpen() is not stored here
+     */
     protected ?bool $storageOpen = null;
 
     /**
@@ -595,42 +598,50 @@ class LaravelDebugbar extends DebugBar
             return false;
         }
 
-        if ($this->storageOpen === null) {
-            $open = config('debugbar.storage.open');
-
-            if (is_callable($open)) {
-                $this->storageOpen = ($open)($request);
-                return $this->storageOpen;
-            }
-
-            if (is_string($open) && class_exists($open)) {
-                $this->storageOpen =  method_exists($open, 'resolve') ? $open::resolve($request) : false;
-                return $this->storageOpen;
-            }
-
-            if (is_bool($open)) {
-                $this->storageOpen = $open;
-                return $this->storageOpen;
-            }
-
-            try {
-                // Allow localhost and private network (eg. Docker/Sail) requests when not explicitly allowed/disallowed.
-                // Newer symfony/http-foundation also matches IPv4-mapped IPv6 addresses against IPv4 ranges,
-                // so each address family only gets its own ranges to keep the result the same on every version.
-                $clientIp = (string) $request->getClientIp();
-                $this->storageOpen = IpUtils::checkIp($clientIp, str_contains($clientIp, ':') ? [
-                    '::1', '::ffff:127.0.0.0/104', // Loopback
-                    'fc00::/7', // Unique Local Address
-                ] : [
-                    '127.0.0.0/8', // Loopback
-                    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', // RFC1918
-                ]);
-            } catch (\ValueError $e) {
-                $this->storageOpen = false;
-            }
+        if ($this->storageOpen !== null) {
+            return $this->storageOpen;
         }
 
-        return $this->storageOpen;
+        // Don't remember the result: before the middleware has run, the client IP can still be
+        // the IP of the proxy, and the session/user is not available for callbacks yet.
+        $open = config('debugbar.storage.open');
+
+        if (is_callable($open)) {
+            return (bool) $open($request);
+        }
+
+        if (is_string($open) && class_exists($open)) {
+            return method_exists($open, 'resolve') && $open::resolve($request);
+        }
+
+        if (is_bool($open)) {
+            return $open;
+        }
+
+        // Behind a proxy that is not trusted, the client IP is the (often private) IP of the proxy itself
+        if (
+            ($request->headers->has('X-Forwarded-For') || $request->headers->has('Forwarded'))
+            && !$request->isFromTrustedProxy()
+        ) {
+            return false;
+        }
+
+        try {
+            // Allow localhost and private network (eg. Docker/Sail) requests when not explicitly allowed/disallowed.
+            // Newer symfony/http-foundation also matches IPv4-mapped IPv6 addresses against IPv4 ranges,
+            // so each address family only gets its own ranges to keep the result the same on every version.
+            $clientIp = (string) $request->getClientIp();
+
+            return IpUtils::checkIp($clientIp, str_contains($clientIp, ':') ? [
+                '::1', '::ffff:127.0.0.0/104', // Loopback
+                'fc00::/7', // Unique Local Address
+            ] : [
+                '127.0.0.0/8', // Loopback
+                '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', // RFC1918
+            ]);
+        } catch (\ValueError $e) {
+            return false;
+        }
     }
 
     public function requestIsExcluded(Request $request): bool
