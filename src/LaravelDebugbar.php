@@ -87,6 +87,11 @@ class LaravelDebugbar extends DebugBar
     protected ?bool $enabled = null;
 
     /**
+     * Overrides the storage access when set, the result of isStorageOpen() is not stored here
+     */
+    protected ?bool $storageOpen = null;
+
+    /**
      * Laravel default error handler
      *
      * @var callable|null
@@ -593,6 +598,10 @@ class LaravelDebugbar extends DebugBar
             return false;
         }
 
+        if ($this->storageOpen !== null) {
+            return $this->storageOpen;
+        }
+
         // Don't remember the result: before the middleware has run, the client IP can still be
         // the IP of the proxy, and the session/user is not available for callbacks yet.
         $open = config('debugbar.storage.open');
@@ -827,6 +836,7 @@ class LaravelDebugbar extends DebugBar
         $this->exceptionsCollector->reset();
         $this->messagesCollector->reset();
         $this->enabled = null;
+        $this->storageOpen = null;
         $this->responseIsModified = false;
         $this->httpDriver = null;
         if ($this->jsRenderer !== null) {

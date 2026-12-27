@@ -13,12 +13,13 @@ use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\View\ViewException;
 
 class DatabaseCollectorProvider extends AbstractCollectorProvider
 {
-    public function __invoke(Dispatcher $events, Router $router, ExceptionHandler $exceptionHandler, array $options): void
+    public function __invoke(Dispatcher $events, Router $router, Request $request, ExceptionHandler $exceptionHandler, array $options): void
     {
         $queryCollector = new QueryCollector();
         if ($options['timeline'] ?? false) {
@@ -59,11 +60,11 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
         $isStorageOpen = fn(): bool => $this->debugbar->isStorageOpen(request());
 
         if (($options['explain'] ?? false) === true) {
-            $queryCollector->setExplainQuery($isStorageOpen);
+            $queryCollector->enableQueryActionWhen('explain', $isStorageOpen);
         }
 
         if ($options['show_query_result'] ?? false) {
-            $queryCollector->setShowQueryResult($isStorageOpen);
+            $queryCollector->enableQueryActionWhen('result', $isStorageOpen);
         }
 
         $this->addCollector($queryCollector);

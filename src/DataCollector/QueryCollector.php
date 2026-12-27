@@ -33,8 +33,10 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     protected ?int $lastMemoryUsage = null;
     protected bool|int $findSource = false;
     protected array $middleware = [];
-    protected bool|\Closure $explainQuery = false;
-    protected bool|\Closure $showQueryResult = false;
+    protected bool $explainQuery = false;
+    protected bool $showQueryResult = false;
+    /** @var array{explain?: \Closure(): bool, result?: \Closure(): bool} */
+    protected array $queryActionChecks = [];
     protected array $reflection = [];
     protected array $excludePaths = [];
     protected array $backtraceExcludePaths = [
@@ -135,19 +137,33 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
     }
 
     /**
-     * Enable/disable the EXPLAIN queries, a Closure is resolved when collecting
+     * Enable/disable the EXPLAIN queries
      */
-    public function setExplainQuery(bool|\Closure $enabled): void
+    public function setExplainQuery(bool $enabled): void
     {
         $this->explainQuery = $enabled;
+        unset($this->queryActionChecks['explain']);
     }
 
     /**
-     * Enable/disable running the SELECT queries, a Closure is resolved when collecting
+     * Enable/disable the EXPLAIN queries
      */
-    public function setShowQueryResult(bool|\Closure $enabled): void
+    public function setShowQueryResult(bool $enabled): void
     {
         $this->showQueryResult = $enabled;
+        unset($this->queryActionChecks['result']);
+    }
+
+    /**
+     * Enable the EXPLAIN or result action when the check passes, resolved when collecting.
+     * Calling setExplainQuery() or setShowQueryResult() afterwards takes precedence.
+     *
+     * @param 'explain'|'result' $action
+     * @param \Closure(): bool   $check
+     */
+    public function enableQueryActionWhen(string $action, \Closure $check): void
+    {
+        $this->queryActionChecks[$action] = $check;
     }
 
     /**
@@ -498,8 +514,10 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         $totalTime = 0;
         $totalMemory = 0;
         $queries = $this->queries;
-        $explainQuery = $queries && value($this->explainQuery);
-        $showQueryResult = $queries && value($this->showQueryResult);
+        $explainCheck = $this->queryActionChecks['explain'] ?? null;
+        $resultCheck = $this->queryActionChecks['result'] ?? null;
+        $explainQuery = $this->explainQuery || ($queries && $explainCheck && $explainCheck());
+        $showQueryResult = $this->showQueryResult || ($queries && $resultCheck && $resultCheck());
 
         $statements = [];
         $failedStatements = 0;
