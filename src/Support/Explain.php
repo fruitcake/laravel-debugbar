@@ -15,11 +15,39 @@ class Explain
 {
     public function isReadOnlyQuery(string $query): bool
     {
-        return (bool) preg_match('/^(SELECT|WITH)\b/i', ltrim(preg_replace(
+        $isSelect = (bool) preg_match('/^(SELECT|WITH)\b/i', ltrim(preg_replace(
             '/\A(?:\s+|\/\*.*?\*\/|--[^\r\n]*(?:\R|$)|#[^\r\n]*(?:\R|$))+/s',
             '',
             $query
         )));
+
+        return $isSelect && !$this->containsDataModification($query);
+    }
+
+    /**
+     * Check for SELECT ... INTO and data-modifying statements in or after a CTE
+     */
+    private function containsDataModification(string $query): bool
+    {
+        // Skip the parsing for most queries
+        if (!preg_match('/\b(?:INTO|INSERT|UPDATE|DELETE|MERGE)\b/i', $query)) {
+            return false;
+        }
+
+        // Backslashes only escape quotes in some databases, so the query has to be read-only both ways
+        foreach (["'(?:[^']|'')*+'", "'(?:[^'\\\\]|\\\\.|'')*+'"] as $string) {
+            $stripped = preg_replace(
+                '~' . $string . '|"(?:[^"]|"")*+"|`[^`]*+`|/\*(?!!).*?\*/|--[^\r\n]*+~s',
+                ' ',
+                $query
+            );
+
+            if ($stripped === null || preg_match('/\bINTO\b|[()]\s*(?:INSERT|UPDATE|DELETE|MERGE)\b/i', $stripped)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isRawExplainSupported(string $driver, ?array $bindings): bool
