@@ -391,8 +391,8 @@ class LaravelDebugbar extends DebugBar
     public function handleError(int $level, string $message, string $file = '', int $line = 0, array $context = []): mixed
     {
         $this->exceptionsCollector->addWarning($level, $message, $file, $line);
-        $file = $file ? ' on ' . $this->messagesCollector->normalizeFilePath($file) . ":{$line}" : '';
-        $this->messagesCollector->addMessage($message . $file, 'deprecation');
+        $location = $file ? ' on ' . $this->messagesCollector->normalizeFilePath($file) . ":{$line}" : '';
+        $this->messagesCollector->addMessage($message . $location, 'deprecation');
 
         if (! $this->prevErrorHandler) {
             return null;
