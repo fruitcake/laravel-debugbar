@@ -16,7 +16,7 @@ class InertiaCollector extends TemplateCollector
     {
         $data = $view->getData();
         if (isset($data['page']['component'])) {
-            $this->addInertiaTemplate($data['page'], $view->getName(), $view->getPath());
+            $this->addInertiaTemplate($data['page'], $view->getPath());
         }
     }
 
@@ -36,7 +36,7 @@ class InertiaCollector extends TemplateCollector
         }
     }
 
-    private function addInertiaTemplate(array $page, ?string $name = null, ?string $path = null): void
+    private function addInertiaTemplate(array $page, ?string $path = null): void
     {
         if (!isset($page['component'])) {
             return;
@@ -44,14 +44,10 @@ class InertiaCollector extends TemplateCollector
 
         $type = '';
         $component = $page['component'];
-        $props = array_map(
-            fn(mixed $value): mixed => $this->getDataFormatter()->formatVar($value),
-            $page['props'] ?? [],
-        );
+        $props = $page['props'] ?? [];
 
-        $pagePath = config('debugbar.options.inertia.pages', 'js/Pages');
-        if ($files = glob(resource_path($pagePath . '/' . $name . '.*'))) {
-            $path = $files[0];
+        if ($pageFile = $this->findPageFile($component)) {
+            $path = $pageFile;
             $type = pathinfo($path, PATHINFO_EXTENSION);
 
             if (in_array($type, ['js', 'jsx'], true)) {
@@ -60,6 +56,35 @@ class InertiaCollector extends TemplateCollector
         }
 
         $this->addTemplate($component, $props, $type, $path);
+
+        // addTemplate() cuts off nested values, so replace the params with the fully formatted props.
+        // Formatting the props before addTemplate() would format them twice.
+        if ($this->collect_data && $this->collect_data !== 'keys') {
+            $this->templates[array_key_last($this->templates)]['params'] = array_map(
+                fn(mixed $value): mixed => $this->getDataFormatter()->formatVar($value),
+                $props,
+            );
+        }
+    }
+
+    /**
+     * Find the source file of a page component
+     */
+    private function findPageFile(string $component): ?string
+    {
+        // The Inertia 2 starter kits only set their js/pages path for the testing finder
+        foreach (['inertia.view-finder', 'inertia.testing.view-finder'] as $finder) {
+            try {
+                return app($finder)->find($component);
+            } catch (\Throwable) {
+                // Not found in these page paths
+            }
+        }
+
+        $pagePath = config('debugbar.options.inertia.pages', 'js/Pages');
+        $files = glob(resource_path($pagePath . '/' . $component . '.*'));
+
+        return $files ? $files[0] : null;
     }
 
     public function collect(): array

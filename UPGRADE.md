@@ -9,7 +9,7 @@ This should not impact your application, unless you are using custom collectors.
 ### Updated namespace
 
 The new namespace is `Fruitcake\LaravelDebugbar` instead of `Barryvdh\Debugbar`. You usually do not need to change this,
-unless you are manually registering the service provider / facade. The packge install is now `fruitcake/laravel-debugbar`.
+unless you are manually registering the service provider / facade. The package install is now `fruitcake/laravel-debugbar`.
 
 ### Removed 
 

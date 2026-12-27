@@ -211,6 +211,14 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
 
     public function addFailedQuery(QueryException $exception): void
     {
+        // A failed query never fires QueryExecuted, so count it here to keep
+        // nb_statements and the excluded count consistent with the statements.
+        $this->queryCount++;
+
+        if ($this->hardLimit && $this->queryCount > $this->hardLimit) {
+            return;
+        }
+
         $time = microtime(true);
         $limited = $this->softLimit && $this->queryCount > $this->softLimit;
         $connection = DB::connection($exception->getConnectionName());
@@ -416,11 +424,30 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         }
 
         $this->queries[] = [
-            'sql' => (string) $message,
+            'sql' => $this->normalizeMessage($message),
             'type' => $type,
             'start' => microtime(true),
             ...(count($source) ? ['xdebug_link' => $source[0]] : []),
         ];
+    }
+
+    protected function normalizeMessage(mixed $message): string
+    {
+        if ($message === null) {
+            return 'null';
+        }
+
+        if (is_bool($message)) {
+            return $message ? 'true' : 'false';
+        }
+
+        if (is_scalar($message) || $message instanceof \Stringable) {
+            return (string) $message;
+        }
+
+        $json = json_encode($message, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        return $json !== false ? $json : '[' . get_debug_type($message) . ']';
     }
 
     /**
@@ -473,6 +500,7 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         $queries = $this->queries;
 
         $statements = [];
+        $failedStatements = 0;
         $explain = (new Explain());
         foreach ($queries as $query) {
             if (!in_array($query['type'], ['transaction', 'query'], true)) {
@@ -492,6 +520,10 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
 
             $totalTime += $query['time'];
             $totalMemory += $query['memory'];
+
+            if (isset($query['error_message'])) {
+                $failedStatements++;
+            }
 
             $connectionName = $query['connection']->getDatabaseName();
             if ($connectionName && str_ends_with($connectionName, '.sqlite')) {
@@ -567,6 +599,8 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
             }
         }
 
+        $visibleStatements = count($statements) - $this->infoStatements;
+
         if ($this->softLimit && $this->hardLimit && ($this->queryCount > $this->softLimit && $this->queryCount > $this->hardLimit)) {
             array_unshift($statements, [
                 'sql' => '# Query soft and hard limit for Debugbar are reached. Only the first ' . $this->softLimit . ' queries show details. Queries after the first ' . $this->hardLimit . ' are ignored. Limits can be raised in the config (debugbar.options.db.soft/hard_limit).',
@@ -576,7 +610,6 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
                 'sql' => '... ' . ($this->queryCount - $this->hardLimit) . ' additional queries are executed but now shown because of Debugbar query limits. Limits can be raised in the config (debugbar.options.db.soft/hard_limit)',
                 'type' => 'info',
             ];
-            $this->infoStatements += 2;
         } elseif ($this->hardLimit && $this->queryCount > $this->hardLimit) {
             array_unshift($statements, [
                 'sql' => '# Query hard limit for Debugbar is reached after ' . $this->hardLimit . ' queries, additional ' . ($this->queryCount - $this->hardLimit) . ' queries are not shown.. Limits can be raised in the config (debugbar.options.db.hard_limit)',
@@ -586,23 +619,19 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
                 'sql' => '... ' . ($this->queryCount - $this->hardLimit) . ' additional queries are executed but now shown because of Debugbar query limits. Limits can be raised in the config (debugbar.options.db.hard_limit)',
                 'type' => 'info',
             ];
-            $this->infoStatements += 2;
         } elseif ($this->softLimit && $this->queryCount > $this->softLimit) {
             array_unshift($statements, [
                 'sql' => '# Query soft limit for Debugbar is reached after ' . $this->softLimit . ' queries, additional ' . ($this->queryCount - $this->softLimit) . ' queries only show the query. Limits can be raised in the config (debugbar.options.db.soft_limit)',
                 'type' => 'info',
             ]);
-            $this->infoStatements++;
         }
-
-        $visibleStatements = count($statements) - $this->infoStatements;
 
         $data = [
             'count' => $visibleStatements,
             'nb_statements' => $this->queryCount,
             'nb_visible_statements' => $visibleStatements,
             'nb_excluded_statements' => $this->queryCount + $this->transactionEventsCount - $visibleStatements,
-            'nb_failed_statements' => 0,
+            'nb_failed_statements' => $failedStatements,
             'accumulated_duration' => $totalTime,
             'accumulated_duration_str' => $this->getDataFormatter()->formatDuration($totalTime),
             'memory_usage' => $totalMemory,

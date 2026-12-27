@@ -11,8 +11,6 @@ class LogsCollectorProvider extends AbstractCollectorProvider
 {
     public function __invoke(Logger $logger, array $options): void
     {
-        $file = $options['file'] ?? 'laravel.log';
-        $this->addCollector(new LogsCollector($file));
-
+        $this->addCollector(new LogsCollector($options['file'] ?? null));
     }
 }

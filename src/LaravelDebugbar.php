@@ -387,18 +387,9 @@ class LaravelDebugbar extends DebugBar
      */
     public function handleError(int $level, string $message, string $file = '', int $line = 0, array $context = []): mixed
     {
-        if ($this->hasCollector('exceptions')) {
-            /** @var ExceptionsCollector $exceptionCollector */
-            $exceptionCollector = $this['exceptions'];
-            $exceptionCollector->addWarning($level, $message, $file, $line);
-        }
-
-        if ($this->hasCollector('messages')) {
-            /** @var MessagesCollector $messagesCollector */
-            $messagesCollector = $this['messages'];
-            $file = $file ? ' on ' . $messagesCollector->normalizeFilePath($file) . ":{$line}" : '';
-            $messagesCollector->addMessage($message . $file, 'deprecation');
-        }
+        $this->exceptionsCollector->addWarning($level, $message, $file, $line);
+        $file = $file ? ' on ' . $this->messagesCollector->normalizeFilePath($file) . ":{$line}" : '';
+        $this->messagesCollector->addMessage($message . $file, 'deprecation');
 
         if (! $this->prevErrorHandler) {
             return null;
@@ -548,6 +539,7 @@ class LaravelDebugbar extends DebugBar
             && str_contains($response->headers->get('Content-Type', 'text/html'), 'html')
             && !$this->isJsonRequest($request)
             && !$this->isJsonResponse($response)
+            && !$response->headers->has('Content-Encoding')
             && $response->getContent() !== false
             && in_array($request->getRequestFormat(), [null, 'html'], true)
         ) {
@@ -622,11 +614,16 @@ class LaravelDebugbar extends DebugBar
             }
 
             try {
-                // Allow localhost and private network (eg. Docker/Sail) requests when not explicitly allowed/disallowed
-                $this->storageOpen = IpUtils::checkIp((string) $request->getClientIp(), [
-                    '127.0.0.0/8', '::1', '::ffff:127.0.0.0/104', // Loopback
-                    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', // RFC1918
+                // Allow localhost and private network (eg. Docker/Sail) requests when not explicitly allowed/disallowed.
+                // Newer symfony/http-foundation also matches IPv4-mapped IPv6 addresses against IPv4 ranges,
+                // so each address family only gets its own ranges to keep the result the same on every version.
+                $clientIp = (string) $request->getClientIp();
+                $this->storageOpen = IpUtils::checkIp($clientIp, str_contains($clientIp, ':') ? [
+                    '::1', '::ffff:127.0.0.0/104', // Loopback
                     'fc00::/7', // Unique Local Address
+                ] : [
+                    '127.0.0.0/8', // Loopback
+                    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', // RFC1918
                 ]);
             } catch (\ValueError $e) {
                 $this->storageOpen = false;
@@ -764,6 +761,20 @@ class LaravelDebugbar extends DebugBar
     }
 
     /**
+     * Generates the HTML and required assets for the Debugbar widget.
+     */
+    public function getDebugbarWidget(): string
+    {
+        $renderer = $this->getJavascriptRenderer();
+
+        if ($renderer->getCspNonce() === null) {
+            $renderer->setCspNonce($this->detectCspNonce());
+        }
+
+        return "<!-- Laravel Debugbar Widget -->\n" . $renderer->renderHead() . $renderer->render();
+    }
+
+    /**
      * Injects the web debug toolbar into the given Response.
      *
      * Based on https://github.com/symfony/WebProfilerBundle/blob/master/EventListener/WebDebugToolbarListener.php
@@ -772,13 +783,7 @@ class LaravelDebugbar extends DebugBar
     {
         $content = $response->getContent();
 
-        $renderer = $this->getJavascriptRenderer();
-
-        if ($renderer->getCspNonce() === null) {
-            $renderer->setCspNonce($this->detectCspNonce());
-        }
-
-        $widget = "<!-- Laravel Debugbar Widget -->\n" . $renderer->renderHead() . $renderer->render();
+        $widget = $this->getDebugbarWidget();
 
         // Try to put the widget at the end, directly before the </body>
         $pos = strripos($content, '</body>');
@@ -814,6 +819,8 @@ class LaravelDebugbar extends DebugBar
     public function reset(): void
     {
         parent::reset();
+        // Holds the previous request and response, handleResponse() adds a new one
+        unset($this->collectors['clockwork']);
         $this->timeCollector->reset();
         $this->exceptionsCollector->reset();
         $this->messagesCollector->reset();

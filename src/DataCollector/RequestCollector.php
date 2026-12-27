@@ -43,7 +43,7 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
         $htmlData = [];
 
         $route = $this->request->route();
-        if ($route) {   // @phpstan-ignore-line despite what phpdocs say, this can return null
+        if ($route) {
             $htmlData += $this->getRouteInformation($this->request->route());
             $result['tooltip'] += [
                 'action_name' => $route->getName(),
@@ -106,7 +106,13 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
 
     protected function collectJob(Job $job): array
     {
-        $jobClass = $job->resolveQueuedJobClass();
+        $payload = $job->payload();
+        // @phpstan-ignore function.alreadyNarrowedType (Laravel 11 does not have this method)
+        $jobClass = method_exists($job, 'resolveQueuedJobClass')
+            ? $job->resolveQueuedJobClass()
+            : (is_string($payload['data']['commandName'] ?? null)
+                ? $payload['data']['commandName']
+                : $job->getName());
 
         $data = [
             'method' => 'CLI',
@@ -115,7 +121,7 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
             'job_id' => $job->getJobId(),
             'connection' => $job->getConnectionName(),
             'queue' => $job->getQueue(),
-            'payload' => $job->payload(),
+            'payload' => $payload,
         ];
 
         $data = $this->hideMaskedValues($data);
@@ -152,23 +158,29 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
             'uri' => $uri,
         ];
 
-        $result = array_merge($result, $action);
+        $result = array_merge($result, array_map(
+            fn($value) => $this->getDataFormatter()->formatVar($value),
+            $action
+        ));
         $uses = $action['uses'] ?? null;
         $controller = is_string($action['controller'] ?? null) ? $action['controller'] : '';
 
-        if (request()->hasHeader('X-Livewire') && app()->bound('livewire.factory')) {
+        if (request()->hasHeader('X-Livewire') && (app()->bound('livewire.factory') || class_exists('Livewire\Mechanisms\ComponentRegistry'))) {
             try {
                 $componentData = $this->request->request->all()['components'][0] ?? null;
                 if (isset($componentData['snapshot'], $componentData['updates'])) {
                     $snapshot = json_decode($componentData['snapshot'], true);
-                    if (count($componentData['updates']) > 0) {
-                        $method = $componentData['updates'][array_key_first($componentData['updates'])] ?? null;
-                    } else {
+                    // `updates` maps property names to their new values, the called action is in `calls`
+                    $method = $componentData['calls'][0]['method'] ?? null;
+                    if (!is_string($method)) {
                         $method = null;
                     }
 
                     if (isset($snapshot['memo']['name'])) {
-                        $component = app('livewire.factory')->resolveComponentClass($snapshot['memo']['name']);
+                        // Livewire 4 uses the factory, Livewire 3 the component registry
+                        $component = app()->bound('livewire.factory')
+                            ? app('livewire.factory')->resolveComponentClass($snapshot['memo']['name'])
+                            : app('Livewire\Mechanisms\ComponentRegistry')->getClass($snapshot['memo']['name']);
                         $result['controller'] = $component;
                         $reflector = new \ReflectionClass($component);
                         $controller = $component . '@' . $method;
@@ -187,7 +199,6 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
             unset($result['uses']);
         } elseif ($uses instanceof \Closure) {
             $reflector = new \ReflectionFunction($uses);
-            $result['uses'] = $this->getDataFormatter()->formatVar($uses);
         } elseif (is_string($uses) && str_contains($uses, '@__invoke')) {
             if (class_exists($controller) && method_exists($controller, 'render')) {
                 $reflector = new \ReflectionMethod($controller, 'render');
@@ -212,10 +223,6 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
                     ];
                 }
             }
-        }
-
-        if (isset($result['middleware']) && is_array($result['middleware'])) {
-            $result['middleware'] = $this->getDataFormatter()->formatVar($result['middleware']);
         }
 
         return array_filter($result);

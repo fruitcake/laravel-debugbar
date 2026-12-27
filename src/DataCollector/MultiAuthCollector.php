@@ -97,7 +97,7 @@ class MultiAuthCollector extends DataCollector implements Renderable
             ];
         }
 
-        // The default auth identifer is the ID number, which isn't all that
+        // The default auth identifier is the ID number, which isn't all that
         // useful. Try username, email and name.
         $identifier = $user instanceof Authenticatable ? $user->getAuthIdentifier() : $user->getKey();
         if (is_numeric($identifier) || Str::isUuid($identifier) || Str::isUlid($identifier)) {

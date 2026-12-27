@@ -6,8 +6,11 @@ namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use DebugBar\DataFormatter\HtmlDataFormatter;
 use Fruitcake\LaravelDebugbar\DataCollector\RouteCollector;
+use Fruitcake\LaravelDebugbar\Tests\Mocks\RouteGroupBackedEnum;
+use Fruitcake\LaravelDebugbar\Tests\Mocks\RouteGroupEnum;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use DebugBar\DataCollector\DataCollector;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class RouteCollectorTest extends TestCase
 {
@@ -99,6 +102,27 @@ class RouteCollectorTest extends TestCase
         static::assertStringContainsString('MockMiddleware', $collected['middleware']);
     }
 
+    #[DataProvider('groupAttributeData')]
+    public function testItCollectsRouteWithGroupAttribute(mixed $attribute, ?string $expected)
+    {
+        $this->app['router']->group(['group' => $attribute], function ($router) {
+            $router->get('web/group-attribute', function () {
+                return '<html><head></head><body>Pong</body></html>';
+            });
+        });
+
+        $this->get('web/group-attribute');
+
+        $collected = $this->routeCollector->collect();
+        $json = json_encode($collected);
+
+        static::assertArrayHasKey('group', $collected);
+        static::assertNotFalse($json, 'Route collector data must be JSON-serializable: ' . json_last_error_msg());
+        if ($expected !== null) {
+            static::assertStringContainsString($expected, $json);
+        }
+    }
+
     public static function controllerData()
     {
         $filePath = rawurlencode(str_replace('\\', '/', realpath(__DIR__ . '/../Mocks/MockController.php')));
@@ -120,5 +144,15 @@ class RouteCollectorTest extends TestCase
     public static function closureData()
     {
         return [['TestCase.php']];
+    }
+
+    public static function groupAttributeData()
+    {
+        return [
+            'unit enum' => [RouteGroupEnum::ADMINISTRATION, 'ADMINISTRATION'],
+            'unit enum in array' => [[RouteGroupEnum::ADMINISTRATION], 'ADMINISTRATION'],
+            'backed enum' => [RouteGroupBackedEnum::ADMINISTRATION, 'admin'],
+            'object' => [new \stdClass(), null],
+        ];
     }
 }

@@ -57,6 +57,15 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
+    public function testItDoesntInjectOnCompressedHtml()
+    {
+        $crawler = $this->call('GET', 'web/html-compressed');
+
+        static::assertFalse(Str::contains($crawler->content(), 'debugbar'));
+        static::assertEquals(200, $crawler->getStatusCode());
+        static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
+    }
+
     public function testItInjectsOnHtml()
     {
         $crawler = $this->call('GET', 'web/html');
@@ -105,6 +114,21 @@ class DebugbarTest extends TestCase
         static::assertTrue(Str::contains($crawler->content(), 'debugbar'));
         static::assertEquals(200, $crawler->getStatusCode());
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
+    }
+
+    public function testClockworkUsesTheCurrentRequestAfterReset()
+    {
+        $this->app['config']->set('debugbar.clockwork', true);
+
+        foreach (['web/plain', 'web/html'] as $uri) {
+            debugbar()->reset();
+            debugbar()->enable();
+
+            $crawler = $this->call('GET', $uri);
+
+            static::assertTrue($crawler->headers->has('X-Clockwork-Id'));
+            static::assertSame('/' . $uri, debugbar()->getData()['clockwork']['uri']);
+        }
     }
 
     public function testItStoresRequestCorrelationIdFromHeader()
@@ -171,6 +195,8 @@ class DebugbarTest extends TestCase
             ['240.0.0.1', false],
             ['::ffff:8.8.8.8', false],
             ['::ffff:192.168.1.10', false],
+            ['::ffff:10.0.0.1', false],
+            ['::ffff:172.17.0.1', false],
             ['8.8.8.8', false],
             ['2001:db8::1', false],
         ];

@@ -158,7 +158,7 @@ If your working in a remote host or docker, you can change the mapping between r
 
 </details>
 
-## Configuraton
+## Configuration
 
 ### Custom features { #custom }
 

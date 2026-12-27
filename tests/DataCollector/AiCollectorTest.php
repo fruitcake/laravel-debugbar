@@ -107,6 +107,19 @@ class AiCollectorTest extends TestCase
         static::assertCount(0, $runs[1]['tools']); // second run has no buffered tools
     }
 
+    public function testResetClearsTheAgentRuns()
+    {
+        debugbar()->boot();
+
+        /** @var AiCollector $collector */
+        $collector = debugbar()->getCollector('ai');
+        $collector->recordAgentPrompted($this->agentPrompted('inv-1', 'First', 'a'));
+        static::assertSame(1, $collector->collect()['count']);
+
+        debugbar()->reset();
+        static::assertSame(0, $collector->collect()['count']);
+    }
+
     #[DataProvider('agentTokenUsageProvider')]
     public function testItCollectsTokenUsageThroughAgentEvents(string $eventClass, int $inputTokens, int $outputTokens, int $expectedTokens): void
     {

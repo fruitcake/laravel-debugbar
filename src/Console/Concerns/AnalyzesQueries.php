@@ -59,8 +59,9 @@ trait AnalyzesQueries
     }
 
     /**
-     * Failed statements keyed by their index. `nb_failed_statements` is not
-     * populated by the collector, so the statements are the source of truth.
+     * Failed statements keyed by their index. Data stored by older versions
+     * always has `nb_failed_statements` set to 0, so the statements are the
+     * source of truth.
      *
      * @return array<int, array>
      */

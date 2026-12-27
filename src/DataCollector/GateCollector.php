@@ -141,6 +141,7 @@ class GateCollector extends MessagesCollector implements Resettable
 
     public function reset(): void
     {
+        parent::reset();
         $this->reflection = [];
     }
 }

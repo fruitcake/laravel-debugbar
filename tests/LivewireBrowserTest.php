@@ -105,7 +105,7 @@ class LivewireBrowserTest extends BrowserTestCase
                 ->click('.phpdebugbar-tab[data-collector="request"]')
                 ->clickLink('Increase')
                 ->waitForText('You are #2', 3)
-                ->assertSee('Tests\DataCollector\Livewire\DummyComponent');
+                ->waitForText('Tests\DataCollector\Livewire\DummyComponent');
         });
     }
 }

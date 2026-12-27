@@ -6,8 +6,10 @@ namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Illuminate\View\ViewException;
 
 class QueryCollectorTest extends TestCase
 {
@@ -68,10 +70,15 @@ class QueryCollectorTest extends TestCase
         /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
         $collector = debugbar()->getCollector('queries');
         $collector->addMessage(42);
+        $collector->addMessage(['count' => 42]);
+        $collector->addMessage((object) ['count' => 42]);
+        $collector->addMessage(true);
+        $collector->addMessage(null);
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
-            $this->assertSame('42', $statement['sql']);
-        });
+        $this->assertSame(
+            ['42', '{"count":42}', '{"count":42}', 'true', 'null'],
+            Arr::pluck($collector->collect()['statements'], 'sql'),
+        );
     }
 
     public function testResultModeForSelectQuery(): void
@@ -233,6 +240,86 @@ class QueryCollectorTest extends TestCase
                 realpath(__DIR__ . '/../resources/views/query.blade.php'),
                 realpath($statement['backtrace'][1]->file),
             );
+        });
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('limitOptionsProvider')]
+    public function testLimitOptions(array $limits, int $shownQueries, int $queriesWithBindings): void
+    {
+        config(['debugbar.options.db' => $limits + ['backtrace' => false]]);
+        debugbar()->boot();
+
+        /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
+        $collector = debugbar()->getCollector('queries');
+
+        for ($i = 1; $i <= 510; $i++) {
+            $collector->addQuery(new QueryExecuted(
+                'SELECT * FROM users WHERE id = ?',
+                [$i],
+                0,
+                $this->app['db']->connection(),
+            ));
+        }
+
+        $queries = Arr::where($collector->collect()['statements'], fn(array $statement) => $statement['type'] === 'query');
+
+        $this->assertCount($shownQueries, $queries);
+        $this->assertCount($queriesWithBindings, array_filter(array_column($queries, 'params')));
+    }
+
+    public static function limitOptionsProvider(): array
+    {
+        return [
+            'both null' => [['soft_limit' => null, 'hard_limit' => null], 510, 510],
+            'soft limit null' => [['soft_limit' => null], 500, 500],
+            'hard limit null' => [['hard_limit' => null], 510, 100],
+            'omitted' => [[], 500, 100],
+        ];
+    }
+
+    public function testFailedQueriesAreCountedAsExecutedAndFailed(): void
+    {
+        debugbar()->boot();
+
+        /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
+        $collector = debugbar()->getCollector('queries');
+        $connection = $this->app['db']->connection();
+        $collector->addQuery(new QueryExecuted('SELECT 1', [], 0, $connection));
+        $collector->addFailedQuery(new QueryException(
+            $connection->getName(),
+            'SELECT * FROM missing_table',
+            [],
+            new \Exception('no such table: missing_table'),
+        ));
+
+        tap($collector->collect(), function (array $collection) {
+            $this->assertCount(2, $collection['statements']);
+            $this->assertSame(2, $collection['nb_statements']);
+            $this->assertSame(2, $collection['nb_visible_statements']);
+            $this->assertSame(0, $collection['nb_excluded_statements']);
+            $this->assertSame(1, $collection['nb_failed_statements']);
+        });
+    }
+
+    public function testFailedQueryInIncludedViewIsCollected(): void
+    {
+        debugbar()->boot();
+
+        /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
+        $collector = debugbar()->getCollector('queries');
+
+        try {
+            view('failed-query-include')
+                ->with('db', $this->app['db']->connection())
+                ->render();
+            $this->fail('The query in the included view should fail');
+        } catch (ViewException $e) {
+            report($e);
+        }
+
+        tap($collector->collect(), function (array $collection) {
+            $this->assertSame(1, $collection['nb_failed_statements']);
+            $this->assertSame(['SELECT * FROM missing_table'], array_column($collection['statements'], 'sql'));
         });
     }
 }

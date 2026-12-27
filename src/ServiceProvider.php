@@ -12,6 +12,7 @@ use Fruitcake\LaravelDebugbar\Console\FindCommand;
 use Fruitcake\LaravelDebugbar\Console\GetCommand;
 use Fruitcake\LaravelDebugbar\Console\InstallSkillCommand;
 use Fruitcake\LaravelDebugbar\Console\QueriesCommand;
+use Fruitcake\LaravelDebugbar\Support\ModelStrictMode;
 use Fruitcake\LaravelDebugbar\Support\Octane\ResetDebugbar;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Container\Container;
@@ -22,6 +23,7 @@ use Illuminate\Foundation\Events\Terminating;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Collection;
 use Illuminate\View\Factory as ViewFactory;
 use Laravel\Octane\Events\RequestReceived;
@@ -105,7 +107,7 @@ class ServiceProvider extends \Illuminate\Support\ServiceProvider
             $this->commands([FindCommand::class, GetCommand::class, ClearCommand::class, QueriesCommand::class, InstallSkillCommand::class]);
         }
 
-        // Eearly return if debugbar can not enabled
+        // Early return if debugbar can not enabled
         if (!LaravelDebugbar::canBeEnabled()) {
             return;
         }
@@ -155,10 +157,23 @@ class ServiceProvider extends \Illuminate\Support\ServiceProvider
                     $debugbar->reset();
                 }
             });
+
+            // A failed job never fires JobProcessed, so collect it before the worker picks up the next one
+            $events->listen(Looping::class, function (Looping $event) use ($debugbar): void {
+                if ($debugbar->getProcessingJob()) {
+                    $debugbar->collect();
+                    $debugbar->setProcessingJob(null);
+                    $debugbar->reset();
+                }
+            });
         }
 
         // Exclude debugbar cookies from encryption
         EncryptCookies::except($debugbar->getStackDataSessionNamespace());
+        // The strict-mode toggle cookie is written by the widget JavaScript,
+        // so it cannot be encrypted either. Its values are validated in
+        // ModelStrictMode::overridesFromCookie() before use.
+        EncryptCookies::except(ModelStrictMode::COOKIE);
 
         // Attach listeners when debugbar should be enabled
         if ($debugbar->isEnabled() && !$debugbar->requestIsExcluded($this->app['request'])) {
@@ -166,7 +181,28 @@ class ServiceProvider extends \Illuminate\Support\ServiceProvider
         }
 
         // Register boot time, regardless of already being booted
-        $this->booted(fn() => $debugbar->booted());
+        $this->booted(function () use ($debugbar): void {
+            $debugbar->booted();
+
+            // Apply Eloquent strict-mode checkbox overrides only after every
+            // provider has booted, so they win over Model::shouldBeStrict()
+            // in the application (e.g. AppServiceProvider::boot()), while
+            // still running before the request is handled. Opt-in, and only
+            // while the debugbar and the models collector are enabled, so
+            // there is always a UI to change or reset the override.
+            $request = $this->app['request'];
+            assert($request instanceof \Illuminate\Http\Request);
+            if (
+                config('debugbar.options.models.strict_mode_toggle', false)
+                && $debugbar->isEnabled()
+                && $debugbar->shouldCollect('models')
+                && !$debugbar->requestIsExcluded($request)
+            ) {
+                ModelStrictMode::apply(
+                    ModelStrictMode::overridesFromCookie($request->cookie(ModelStrictMode::COOKIE))
+                );
+            }
+        });
     }
 
     /**

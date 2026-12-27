@@ -13,6 +13,7 @@ use Illuminate\Http\Client\Events\ConnectionFailed;
 use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\Response;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class HttpClientCollectorTest extends TestCase
 {
@@ -114,5 +115,54 @@ class HttpClientCollectorTest extends TestCase
         static::assertCount(2, $data['requests']);
         static::assertEquals('GET', $data['requests'][0]['method']);
         static::assertEquals('POST', $data['requests'][1]['method']);
+    }
+
+    public function testItDoesNotLoadLargeResponsesIntoMemory()
+    {
+        $collector = new HttpClientCollector();
+
+        $file = tmpfile();
+        fwrite($file, 'id,name');
+        ftruncate($file, 20 * 1024 * 1024);
+
+        $request = new Request(new \GuzzleHttp\Psr7\Request('GET', 'https://example.com/export.csv'));
+        $response = new Response(new Psr7Response(200, [], $file));
+
+        memory_reset_peak_usage();
+        $memory = memory_get_usage();
+
+        $collector->addEvent(new ResponseReceived($request, $response));
+
+        static::assertLessThan(10 * 1024 * 1024, memory_get_peak_usage() - $memory);
+        static::assertEquals(0, $response->toPsrResponse()->getBody()->tell());
+
+        $requestData = $collector->collect()['requests'][0];
+        static::assertStringStartsWith('id,name', $requestData['details']['response']);
+    }
+
+    #[TestWith(['', 'application/json'])]
+    #[TestWith(['', 'text/plain'])]
+    #[TestWith(["\n  ", 'text/plain'])]
+    public function testItDoesNotShowMaskedValuesOfLargeJsonResponses(string $prefix, string $contentType)
+    {
+        $collector = new HttpClientCollector();
+        $collector->addMaskedKeys(['pin']);
+
+        $body = $prefix . json_encode([
+            'access_token' => 'qwertyuiop',
+            'user' => ['pin' => 'asdfghjkl'],
+            'items' => str_repeat('x', 2 * 1024 * 1024),
+        ]);
+
+        $request = new Request(new \GuzzleHttp\Psr7\Request('GET', 'https://example.com/export.json'));
+        $response = new Response(new Psr7Response(200, ['Content-Type' => $contentType], $body));
+        $collector->addEvent(new ResponseReceived($request, $response));
+
+        $data = $collector->collect();
+
+        static::assertEquals('[JSON 2MB]', $data['requests'][0]['details']['response']);
+        static::assertStringNotContainsString('qwe', json_encode($data));
+        static::assertStringNotContainsString('asd', json_encode($data));
+        static::assertEquals($body, $response->body());
     }
 }

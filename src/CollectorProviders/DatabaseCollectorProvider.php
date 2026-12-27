@@ -27,7 +27,8 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
             $queryCollector->setTimeDataCollector($timeCollector);
         }
 
-        $queryCollector->setLimits($options['soft_limit'] ?? 100, $options['hard_limit'] ?? 500);
+        $options += ['soft_limit' => 100, 'hard_limit' => 500];
+        $queryCollector->setLimits($options['soft_limit'], $options['hard_limit']);
         $queryCollector->setDurationBackground($options['duration_background'] ?? true);
 
         $threshold = $options['slow_threshold'] ?? false;
@@ -93,8 +94,13 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
                 });
 
                 $exceptionHandler->reportable(function (ViewException $exception) use ($queryCollector): void {
-                    if ($exception->getPrevious() instanceof QueryException) {
-                        $queryCollector->addFailedQuery($exception->getPrevious());
+                    $previous = $exception->getPrevious();
+                    while ($previous instanceof ViewException) {
+                        $previous = $previous->getPrevious();
+                    }
+
+                    if ($previous instanceof QueryException) {
+                        $queryCollector->addFailedQuery($previous);
                     }
                 });
             }
@@ -103,39 +109,49 @@ class DatabaseCollectorProvider extends AbstractCollectorProvider
         }
 
         try {
+            $collectTransaction = function (string $event, $connection) use ($queryCollector): void {
+                // In case Debugbar is disabled after the listener was attached,
+                // e.g. a queue worker polling between jobs
+                if (!$this->debugbar->shouldCollect('db', true) || !$this->debugbar->isEnabled()) {
+                    return;
+                }
+
+                $queryCollector->collectTransactionEvent($event, $connection);
+            };
+
             $events->listen(
                 TransactionBeginning::class,
-                fn($transaction) => $queryCollector->collectTransactionEvent('Begin Transaction', $transaction->connection),
+                fn($transaction) => $collectTransaction('Begin Transaction', $transaction->connection),
             );
 
             $events->listen(
                 TransactionCommitted::class,
-                fn($transaction) => $queryCollector->collectTransactionEvent('Commit Transaction', $transaction->connection),
+                fn($transaction) => $collectTransaction('Commit Transaction', $transaction->connection),
             );
 
             $events->listen(
                 TransactionRolledBack::class,
-                fn($transaction) => $queryCollector->collectTransactionEvent('Rollback Transaction', $transaction->connection),
+                fn($transaction) => $collectTransaction('Rollback Transaction', $transaction->connection),
             );
 
             $events->listen(
                 'connection.*.beganTransaction',
-                fn($event, $params) => $queryCollector->collectTransactionEvent('Begin Transaction', $params[0]),
+                fn($event, $params) => $collectTransaction('Begin Transaction', $params[0]),
             );
 
             $events->listen(
                 'connection.*.committed',
-                fn($event, $params) =>  $queryCollector->collectTransactionEvent('Commit Transaction', $params[0]),
+                fn($event, $params) => $collectTransaction('Commit Transaction', $params[0]),
             );
 
             $events->listen(
                 'connection.*.rollingBack',
-                fn($event, $params) => $queryCollector->collectTransactionEvent('Rollback Transaction', $params[0]),
+                fn($event, $params) => $collectTransaction('Rollback Transaction', $params[0]),
             );
 
             $events->listen(
-                function (ConnectionEstablished $event) use ($queryCollector, $options): void {
-                    $queryCollector->collectTransactionEvent('Connection Established', $event->connection);
+                function (ConnectionEstablished $event) use ($collectTransaction, $queryCollector, $options): void {
+                    $collectTransaction('Connection Established', $event->connection);
 
                     if ($options['memory_usage'] ?? false) {
                         $event->connection->beforeExecuting(function () use ($queryCollector): void {
