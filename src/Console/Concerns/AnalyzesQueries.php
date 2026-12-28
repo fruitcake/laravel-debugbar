@@ -80,8 +80,14 @@ trait AnalyzesQueries
      */
     protected function normalizeSql(string $sql): string
     {
-        // Quoted string literals, including '' escaped quotes
-        $sql = preg_replace("/'(?:[^']|'')*'/", '?', $sql) ?? $sql;
+        // Quoted string literals, including '' escaped quotes. MySQL also escapes quotes with a
+        // backslash ('O\'Brien'), which is a plain character in other databases ('C:\'), so the
+        // backslash escapes are only used when they leave no unmatched quote behind.
+        $stripped = preg_replace("/'(?:[^'\\\\]|\\\\.|'')*+'/s", '?', $sql);
+        if ($stripped === null || str_contains($stripped, "'")) {
+            $stripped = preg_replace("/'(?:[^']|'')*'/", '?', $sql);
+        }
+        $sql = $stripped ?? $sql;
 
         // Standalone numeric literals, leaving identifiers like `posts2` alone
         $sql = preg_replace('/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/', '?', $sql) ?? $sql;
