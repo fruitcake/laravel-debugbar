@@ -30,12 +30,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@2.41.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none
@@ -55,7 +55,7 @@ jobs:
         run: composer test
 
       - name: Upload Failed Screenshots
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         if: failure()
         with:
           name: screenshots
