@@ -32,6 +32,7 @@ This package includes some custom collectors:
 - FilesCollector: Show the files that are included/required by PHP. (disabled by default)
 - ConfigCollector: Display the values from the config files. (disabled by default)
 - CacheCollector: Display all cache events. (disabled by default)
+- RedisCollector: Show the executed Redis commands. (disabled by default)
 
 Bootstraps the following collectors for Laravel:
 

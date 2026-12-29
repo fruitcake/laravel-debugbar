@@ -96,6 +96,7 @@ class GetCommand extends Command
                 'symfonymailer_mails' => 'mails sent',
                 'livewire' => 'livewire components',
                 'http_client' => 'http requests',
+                'redis' => 'redis commands',
                 'session' => 'session values',
                 default => Str::plural($name),
             };
