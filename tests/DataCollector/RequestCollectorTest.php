@@ -16,7 +16,7 @@ class RequestCollectorTest extends TestCase
     {
         parent::getEnvironmentSetUp($app);
 
-        $app->resolving(LaravelDebugbar::class, function ($debugbar) {
+        $app->resolving(LaravelDebugbar::class, function ($debugbar): void {
             $refObject = new \ReflectionObject($debugbar);
             $refProperty = $refObject->getProperty('enabled');
             $refProperty->setValue($debugbar, true);
@@ -32,7 +32,7 @@ class RequestCollectorTest extends TestCase
     #[DataProvider('groupAttributeData')]
     public function testItCollectsRouteWithGroupAttribute(mixed $attribute, ?string $expected): void
     {
-        $this->app['router']->group(['group' => $attribute], function ($router) {
+        $this->app['router']->group(['group' => $attribute], function ($router): void {
             $router->get('web/group-attribute', function () {
                 return '<html><head></head><body>Pong</body></html>';
             });
@@ -61,7 +61,7 @@ class RequestCollectorTest extends TestCase
     {
         $this->app['router']->group(['middleware' => [function ($request, $next) {
             return $next($request);
-        }]], function ($router) {
+        }]], function ($router): void {
             $router->get('web/closure-middleware', function () {
                 return '<html><head></head><body>Pong</body></html>';
             });

@@ -31,10 +31,10 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap($collector->collect(), function (array $collection) {
+        tap($collector->collect(), function (array $collection): void {
             $this->assertEquals(1, $collection['nb_statements']);
 
-            tap(Arr::first($collection['statements']), function (array $statement) {
+            tap(Arr::first($collection['statements']), function (array $statement): void {
                 $this->assertEquals([3, '{4}'], $statement['params']);
                 $this->assertEquals(<<<SQL
                     SELECT ('[1, 2, 3]'::jsonb ? 3) as a, ('[4, 5, 6]'::jsonb ?| '{4}') as b, 'hello world ? example ??' as c
@@ -56,7 +56,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertEquals(
                 "SELECT a FROM b WHERE c = '$10' AND d = '$2y$10_DUMMY_BCRYPT_HASH' AND e = '\$_$\$_$$\$_$2_$3'",
                 $statement['sql'],
@@ -96,7 +96,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertNotNull($statement['explain']);
             $this->assertContains('result', $statement['explain']['modes']);
         });
@@ -116,7 +116,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertNotNull($statement['explain']);
             $this->assertContains('result', $statement['explain']['modes']);
         });
@@ -136,7 +136,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertNull($statement['explain'] ?? null);
         });
     }
@@ -155,7 +155,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertNull($statement['explain'] ?? null);
         });
     }
@@ -174,7 +174,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertNull($statement['explain'] ?? null);
         });
     }
@@ -194,7 +194,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertNull($statement['explain'] ?? null);
         });
     }
@@ -213,7 +213,7 @@ class QueryCollectorTest extends TestCase
             $this->app['db']->connection(),
         ));
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertNull($statement['explain'] ?? null);
         });
     }
@@ -230,7 +230,7 @@ class QueryCollectorTest extends TestCase
             ->with('collector', $collector)
             ->render();
 
-        tap(Arr::first($collector->collect()['statements']), function (array $statement) {
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
             $this->assertEquals(
                 "SELECT a FROM b WHERE c = '$10' AND d = '$2y$10_DUMMY_BCRYPT_HASH' AND e = '\$_$\$_$$\$_$2_$3'",
                 $statement['sql'],
@@ -293,7 +293,7 @@ class QueryCollectorTest extends TestCase
             new \Exception('no such table: missing_table'),
         ));
 
-        tap($collector->collect(), function (array $collection) {
+        tap($collector->collect(), function (array $collection): void {
             $this->assertCount(2, $collection['statements']);
             $this->assertSame(2, $collection['nb_statements']);
             $this->assertSame(2, $collection['nb_visible_statements']);
@@ -318,7 +318,7 @@ class QueryCollectorTest extends TestCase
             report($e);
         }
 
-        tap($collector->collect(), function (array $collection) {
+        tap($collector->collect(), function (array $collection): void {
             $this->assertSame(1, $collection['nb_failed_statements']);
             $this->assertSame(['SELECT * FROM missing_table'], array_column($collection['statements'], 'sql'));
         });

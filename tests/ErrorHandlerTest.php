@@ -21,7 +21,7 @@ class ErrorHandlerTest extends TestCase
         parent::getEnvironmentSetUp($app);
 
         // Force the Debugbar to Enable on test/cli applications
-        $app->resolving(LaravelDebugbar::class, function ($debugbar) {
+        $app->resolving(LaravelDebugbar::class, function ($debugbar): void {
             $refObject = new ReflectionObject($debugbar);
             $refProperty = $refObject->getProperty('enabled');
             $refProperty->setValue($debugbar, true);

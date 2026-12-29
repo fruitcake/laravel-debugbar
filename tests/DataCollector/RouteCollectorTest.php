@@ -105,7 +105,7 @@ class RouteCollectorTest extends TestCase
     #[DataProvider('groupAttributeData')]
     public function testItCollectsRouteWithGroupAttribute(mixed $attribute, ?string $expected): void
     {
-        $this->app['router']->group(['group' => $attribute], function ($router) {
+        $this->app['router']->group(['group' => $attribute], function ($router): void {
             $router->get('web/group-attribute', function () {
                 return '<html><head></head><body>Pong</body></html>';
             });

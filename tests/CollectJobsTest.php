@@ -47,11 +47,11 @@ class CollectJobsTest extends TestCase
         $this->loadLaravelMigrations();
         $this->createJobsTable();
 
-        dispatch(function () {
+        dispatch(function (): void {
             debugbar()->addMessage('from failing job');
             throw new \RuntimeException('boom');
         });
-        dispatch(function () {
+        dispatch(function (): void {
             debugbar()->addMessage('from succeeding job');
         });
 
@@ -100,7 +100,7 @@ class CollectJobsTest extends TestCase
                     return;
                 }
 
-                Schema::create('jobs', function (Blueprint $table) {
+                Schema::create('jobs', function (Blueprint $table): void {
                     $table->bigIncrements('id');
                     $table->string('queue')->index();
                     $table->longText('payload');

@@ -17,7 +17,7 @@ class ValidationErrorsCasterTest extends TestCase
         parent::getEnvironmentSetUp($app);
 
         // Force the Debugbar to boot so registerDataFormatter() runs and installs the casters.
-        $app->resolving(LaravelDebugbar::class, function ($debugbar) {
+        $app->resolving(LaravelDebugbar::class, function ($debugbar): void {
             $refObject = new \ReflectionObject($debugbar);
             $refProperty = $refObject->getProperty('enabled');
             $refProperty->setValue($debugbar, true);

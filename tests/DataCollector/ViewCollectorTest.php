@@ -23,7 +23,7 @@ class ViewCollectorTest extends TestCase
             view('dashboard'),
         );
 
-        tap(Arr::first($collector->collect()['templates']), function (array $template) {
+        tap(Arr::first($collector->collect()['templates']), function (array $template): void {
             $this->assertEquals(
                 'phpstorm://open?file=' . rawurlencode(str_replace('\\', '/', realpath(__DIR__ . '/../resources/views/dashboard.blade.php'))) . '&line=1',
                 $template['xdebug_link']['url'],

@@ -43,7 +43,7 @@ class QueryCollectorRuntimeDatabaseTest extends TestCase
         /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
         $collector  = debugbar()->getCollector('queries');
 
-        tap($collector->collect(), function (array $collection) {
+        tap($collector->collect(), function (array $collection): void {
             $this->assertEquals(1, $collection['nb_statements']);
 
             self::assertSame('SELECT 1', $collection['statements'][1]['sql']);
@@ -74,7 +74,7 @@ class QueryCollectorRuntimeDatabaseTest extends TestCase
         /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
         $collector  = debugbar()->getCollector('queries');
 
-        tap($collector->collect(), function (array $collection) {
+        tap($collector->collect(), function (array $collection): void {
             $this->assertEquals(1, $collection['nb_statements']);
 
             self::assertSame('SELECT 1', $collection['statements'][1]['sql']);

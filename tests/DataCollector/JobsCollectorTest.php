@@ -87,7 +87,7 @@ class JobsCollectorTest extends TestCase
                     return;
                 }
 
-                Schema::create('jobs', function (Blueprint $table) {
+                Schema::create('jobs', function (Blueprint $table): void {
                     $table->bigIncrements('id');
                     $table->string('queue')->index();
                     $table->longText('payload');

@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('phpdebugbar', function (Blueprint $table) {
+        Schema::create('phpdebugbar', function (Blueprint $table): void {
             $table->string('id');
             $table->longText('data');
             $table->string('meta_utime');
