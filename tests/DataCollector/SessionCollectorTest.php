@@ -15,7 +15,7 @@ class SessionCollectorTest extends TestCase
         parent::getEnvironmentSetUp($app);
     }
 
-    public function testItCollectsSessionVariables()
+    public function testItCollectsSessionVariables(): void
     {
         $collector = new SessionCollector();
         $collector->setDataFormatter(new DataFormatter());

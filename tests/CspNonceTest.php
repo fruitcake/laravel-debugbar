@@ -22,14 +22,14 @@ class CspNonceTest extends TestCase
         parent::getEnvironmentSetUp($app);
 
         // Force the Debugbar to Enable on test/cli applications
-        $app->resolving(LaravelDebugbar::class, function ($debugbar) {
+        $app->resolving(LaravelDebugbar::class, function ($debugbar): void {
             $refObject = new \ReflectionObject($debugbar);
             $refProperty = $refObject->getProperty('enabled');
             $refProperty->setValue($debugbar, true);
         });
     }
 
-    public function testItUsesViteCspNonce()
+    public function testItUsesViteCspNonce(): void
     {
         $nonce = Vite::useCspNonce();
 
@@ -39,7 +39,7 @@ class CspNonceTest extends TestCase
         static::assertTrue(Str::contains($crawler->content(), 'nonce="' . $nonce . '"'));
     }
 
-    public function testItUsesSpatieCspNonce()
+    public function testItUsesSpatieCspNonce(): void
     {
         $this->app->instance('csp-nonce', 'spatie-nonce-value');
 
@@ -49,7 +49,7 @@ class CspNonceTest extends TestCase
         static::assertTrue(Str::contains($crawler->content(), 'nonce="spatie-nonce-value"'));
     }
 
-    public function testItPrefersViteNonceOverSpatieNonce()
+    public function testItPrefersViteNonceOverSpatieNonce(): void
     {
         $viteNonce = Vite::useCspNonce();
         $this->app->instance('csp-nonce', 'spatie-nonce-value');
@@ -60,7 +60,7 @@ class CspNonceTest extends TestCase
         static::assertFalse(Str::contains($crawler->content(), 'nonce="spatie-nonce-value"'));
     }
 
-    public function testItIgnoresNonStringSpatieNonce()
+    public function testItIgnoresNonStringSpatieNonce(): void
     {
         $this->app->instance('csp-nonce', ['not', 'a', 'string']);
 
@@ -70,7 +70,7 @@ class CspNonceTest extends TestCase
         static::assertFalse(Str::contains($crawler->content(), 'nonce='));
     }
 
-    public function testItHasNoNonceWhenNoneIsConfigured()
+    public function testItHasNoNonceWhenNoneIsConfigured(): void
     {
         $crawler = $this->call('GET', 'web/html');
 

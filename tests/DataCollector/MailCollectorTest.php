@@ -18,7 +18,7 @@ class MailCollectorTest extends TestCase
         /** @var SymfonyMailCollector $collector */
         $collector = debugbar()->getCollector('symfonymailer_mails');
 
-        Mail::raw('Test body content', function ($message) {
+        Mail::raw('Test body content', function ($message): void {
             $message->to('recipient@example.com')
                 ->subject('Test Subject');
         });
@@ -38,12 +38,12 @@ class MailCollectorTest extends TestCase
         /** @var SymfonyMailCollector $collector */
         $collector = debugbar()->getCollector('symfonymailer_mails');
 
-        Mail::raw('First mail', function ($message) {
+        Mail::raw('First mail', function ($message): void {
             $message->to('first@example.com')
                 ->subject('First Subject');
         });
 
-        Mail::raw('Second mail', function ($message) {
+        Mail::raw('Second mail', function ($message): void {
             $message->to('second@example.com')
                 ->subject('Second Subject');
         });
@@ -63,7 +63,7 @@ class MailCollectorTest extends TestCase
         /** @var TimeDataCollector $timeCollector */
         $timeCollector = debugbar()->getTimeCollector();
 
-        Mail::raw('Timeline test body', function ($message) {
+        Mail::raw('Timeline test body', function ($message): void {
             $message->to('timeline@example.com')
                 ->subject('Timeline Test');
         });
@@ -90,7 +90,7 @@ class MailCollectorTest extends TestCase
         /** @var TimeDataCollector $timeCollector */
         $timeCollector = debugbar()->getTimeCollector();
 
-        Mail::raw('No timeline body', function ($message) {
+        Mail::raw('No timeline body', function ($message): void {
             $message->to('notimeline@example.com')
                 ->subject('No Timeline Test');
         });
@@ -111,7 +111,7 @@ class MailCollectorTest extends TestCase
         /** @var SymfonyMailCollector $collector */
         $collector = debugbar()->getCollector('symfonymailer_mails');
 
-        Mail::raw('This is the plain text body', function ($message) {
+        Mail::raw('This is the plain text body', function ($message): void {
             $message->to('body@example.com')
                 ->subject('Body Test');
         });
@@ -131,7 +131,7 @@ class MailCollectorTest extends TestCase
         /** @var SymfonyMailCollector $collector */
         $collector = debugbar()->getCollector('symfonymailer_mails');
 
-        Mail::raw('Hidden body content', function ($message) {
+        Mail::raw('Hidden body content', function ($message): void {
             $message->to('nobody@example.com')
                 ->subject('Hidden Body Test');
         });

@@ -23,14 +23,14 @@ class DebugbarTest extends TestCase
         parent::getEnvironmentSetUp($app);
 
         // Force the Debugbar to Enable on test/cli applications
-        $app->resolving(LaravelDebugbar::class, function ($debugbar) {
+        $app->resolving(LaravelDebugbar::class, function ($debugbar): void {
             $refObject = new \ReflectionObject($debugbar);
             $refProperty = $refObject->getProperty('enabled');
             $refProperty->setValue($debugbar, true);
         });
     }
 
-    public function testItInjectsOnPlainText()
+    public function testItInjectsOnPlainText(): void
     {
         $crawler = $this->call('GET', 'web/plain');
 
@@ -39,7 +39,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItInjectsOnEmptyResponse()
+    public function testItInjectsOnEmptyResponse(): void
     {
         $crawler = $this->call('GET', 'web/empty');
 
@@ -48,7 +48,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItInjectsOnNullyResponse()
+    public function testItInjectsOnNullyResponse(): void
     {
         $crawler = $this->call('GET', 'web/null');
 
@@ -57,7 +57,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItDoesntInjectOnCompressedHtml()
+    public function testItDoesntInjectOnCompressedHtml(): void
     {
         $crawler = $this->call('GET', 'web/html-compressed');
 
@@ -66,7 +66,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItInjectsOnHtml()
+    public function testItInjectsOnHtml(): void
     {
         $crawler = $this->call('GET', 'web/html');
 
@@ -75,7 +75,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItDoesntInjectOnJson()
+    public function testItDoesntInjectOnJson(): void
     {
         $crawler = $this->call('GET', 'api/ping');
 
@@ -84,7 +84,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItDoesntInjectOnJsonLookingString()
+    public function testItDoesntInjectOnJsonLookingString(): void
     {
         $crawler = $this->call('GET', 'web/fakejson');
 
@@ -93,7 +93,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItDoesntInjectsOnHxRequestWithHxTarget()
+    public function testItDoesntInjectsOnHxRequestWithHxTarget(): void
     {
         $crawler = $this->get('web/html', [
             'Hx-Request' => 'true',
@@ -105,7 +105,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testItInjectsOnHxRequestWithoutHxTarget()
+    public function testItInjectsOnHxRequestWithoutHxTarget(): void
     {
         $crawler = $this->get('web/html', [
             'Hx-Request' => 'true',
@@ -116,7 +116,7 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
-    public function testClockworkUsesTheCurrentRequestAfterReset()
+    public function testClockworkUsesTheCurrentRequestAfterReset(): void
     {
         $this->app['config']->set('debugbar.clockwork', true);
 
@@ -131,7 +131,7 @@ class DebugbarTest extends TestCase
         }
     }
 
-    public function testItStoresRequestCorrelationIdFromHeader()
+    public function testItStoresRequestCorrelationIdFromHeader(): void
     {
         $meta = $this->collectMetaDataForRequest(
             Request::create('web/html', 'GET', server: ['HTTP_PHPDEBUGBAR_REQUEST_ID' => 'abc-123_x.1'])
@@ -140,7 +140,7 @@ class DebugbarTest extends TestCase
         static::assertSame('abc-123_x.1', $meta['rid']);
     }
 
-    public function testItSanitizesRequestCorrelationId()
+    public function testItSanitizesRequestCorrelationId(): void
     {
         $meta = $this->collectMetaDataForRequest(
             Request::create('web/html', 'GET', server: ['HTTP_PHPDEBUGBAR_REQUEST_ID' => 'a*b/c<>d'])
@@ -149,7 +149,7 @@ class DebugbarTest extends TestCase
         static::assertSame('abcd', $meta['rid']);
     }
 
-    public function testItTruncatesRequestCorrelationId()
+    public function testItTruncatesRequestCorrelationId(): void
     {
         $meta = $this->collectMetaDataForRequest(
             Request::create('web/html', 'GET', server: ['HTTP_PHPDEBUGBAR_REQUEST_ID' => str_repeat('a', 100)])
@@ -158,14 +158,14 @@ class DebugbarTest extends TestCase
         static::assertSame(str_repeat('a', 64), $meta['rid']);
     }
 
-    public function testItOmitsRequestCorrelationIdWhenAbsent()
+    public function testItOmitsRequestCorrelationIdWhenAbsent(): void
     {
         $meta = $this->collectMetaDataForRequest(Request::create('web/html', 'GET'));
 
         static::assertArrayNotHasKey('rid', $meta);
     }
 
-    public function testIsStorageOpenReturnsFalseForEmptyClientIp()
+    public function testIsStorageOpenReturnsFalseForEmptyClientIp(): void
     {
         $this->app['config']->set('debugbar.storage.open', null);
 
@@ -202,7 +202,7 @@ class DebugbarTest extends TestCase
     }
 
     #[DataProvider('storageOpenIpProvider')]
-    public function testIsStorageOpenOnlyAllowsLocalAndPrivateIpsByDefault(string $ip, bool $expected)
+    public function testIsStorageOpenOnlyAllowsLocalAndPrivateIpsByDefault(string $ip, bool $expected): void
     {
         $this->app['config']->set('debugbar.storage.open', null);
 
@@ -223,7 +223,7 @@ class DebugbarTest extends TestCase
         return $debugbar->collectMetaData();
     }
 
-    public function testClockworkUsesTheMaskedKeys()
+    public function testClockworkUsesTheMaskedKeys(): void
     {
         $this->app['config']->set('debugbar.clockwork', true);
         $this->app['config']->set('debugbar.options.symfony_request.masked', ['iban']);

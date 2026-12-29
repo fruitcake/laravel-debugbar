@@ -9,7 +9,7 @@ use Fruitcake\LaravelDebugbar\Tests\TestCase;
 
 class QueryFormatterTest extends TestCase
 {
-    public function testItFormatsArrayBindings()
+    public function testItFormatsArrayBindings(): void
     {
 
         $bindings = [
@@ -31,7 +31,7 @@ class QueryFormatterTest extends TestCase
         static::assertSame($output, ["some string", "[string,Another ' string,[nested,array]]"]);
     }
 
-    public function testItFormatsObjectBindings()
+    public function testItFormatsObjectBindings(): void
     {
         $object = new \StdClass();
         $object->attribute1 = 'test';

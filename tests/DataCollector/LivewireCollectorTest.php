@@ -26,7 +26,7 @@ class LivewireCollectorTest extends TestCase
         return [ServiceProvider::class, LivewireServiceProvider::class];
     }
 
-    public function testItCollectsLivewireComponents()
+    public function testItCollectsLivewireComponents(): void
     {
         debugbar()->boot();
 
@@ -52,7 +52,7 @@ class LivewireCollectorTest extends TestCase
         static::assertStringContainsString('MyComponent', $data['templates'][0]['params']['title']);
     }
 
-    public function testItCollectsAnonymousLivewireComponents()
+    public function testItCollectsAnonymousLivewireComponents(): void
     {
         debugbar()->boot();
 

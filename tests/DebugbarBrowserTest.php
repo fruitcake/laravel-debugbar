@@ -118,9 +118,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         config(['view.paths' => array_merge(config('view.paths'), [__DIR__ . '/resources/views'])]);
     }
 
-    public function testItStacksOnRedirect()
+    public function testItStacksOnRedirect(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/redirect')
                 ->assertSee('PONG')
                 ->waitFor('.phpdebugbar')
@@ -132,9 +132,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItInjectsOnPlainText()
+    public function testItInjectsOnPlainText(): void
     {
-        $this->browse(function ($browser) {
+        $this->browse(function ($browser): void {
             $browser->visit('web/plain')
                 ->assertSee('PONG')
                 ->waitFor('.phpdebugbar')
@@ -142,9 +142,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItInjectsOnHtml()
+    public function testItInjectsOnHtml(): void
     {
-        $this->browse(function ($browser) {
+        $this->browse(function ($browser): void {
             $browser->visit('web/html')
                 ->assertSee('HTMLPONG')
                 ->waitFor('.phpdebugbar')
@@ -152,9 +152,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItDoesntInjectOnJson()
+    public function testItDoesntInjectOnJson(): void
     {
-        $this->browse(function ($browser) {
+        $this->browse(function ($browser): void {
             $browser->visit('api/ping')
                 ->assertSee('pong')
                 ->assertSourceMissing('debugbar')
@@ -162,9 +162,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItCapturesAjaxRequests()
+    public function testItCapturesAjaxRequests(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/ajax')
                 ->waitFor('.phpdebugbar')
                 ->assertSee('GET /web/ajax')
@@ -175,9 +175,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseTabIsClickable()
+    public function testDatabaseTabIsClickable(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/plain')
                 ->waitFor('.phpdebugbar')
                 ->click('.phpdebugbar-tab-settings')
@@ -187,9 +187,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueries()
+    public function testDatabaseCollectsQueries(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/query')
                 ->waitFor('.phpdebugbar')
                 ->click('.phpdebugbar-tab-settings')
@@ -198,7 +198,7 @@ class DebugbarBrowserTest extends BrowserTestCase
                 ->screenshotElement('.phpdebugbar', 'queries-tab')
                 ->waitForText('executed')
                 ->waitForText('1 statements were executed')
-                ->with('.phpdebugbar-widgets-sqlqueries', function ($queriesPane) {
+                ->with('.phpdebugbar-widgets-sqlqueries', function ($queriesPane): void {
                     $queriesPane->assertSee('SELECT * FROM users')
                         ->click('.phpdebugbar-widgets-list-item:nth-child(2)')
                         ->assertSee('Params')
@@ -210,13 +210,13 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueriesWithCustomPrototype()
+    public function testDatabaseCollectsQueriesWithCustomPrototype(): void
     {
         if (version_compare($this->app->version(), '10', '<')) {
             static::markTestSkipped('This test is not compatible with Laravel 9.x and below');
         }
 
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/custom-prototype')
                 ->waitFor('.phpdebugbar')
                 ->click('.phpdebugbar-tab-settings')
@@ -225,7 +225,7 @@ class DebugbarBrowserTest extends BrowserTestCase
                 ->screenshotElement('.phpdebugbar', 'queries-tab')
                 ->waitForText('executed')
                 ->assertSee('1 statements were executed')
-                ->with('.phpdebugbar-widgets-sqlqueries', function ($queriesPane) {
+                ->with('.phpdebugbar-widgets-sqlqueries', function ($queriesPane): void {
                     $queriesPane->assertSee('SELECT * FROM users')
                         ->click('.phpdebugbar-widgets-list-item:nth-child(2)')
                         ->assertSee('Params')
@@ -237,9 +237,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueriesWithSoftLimit()
+    public function testDatabaseCollectsQueriesWithSoftLimit(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/query/200')
                 ->waitFor('.phpdebugbar')
                 ->click('.phpdebugbar-tab-settings')
@@ -253,9 +253,9 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueriesWithHardLimit()
+    public function testDatabaseCollectsQueriesWithHardLimit(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/query/600')
                 ->waitFor('.phpdebugbar')
                 ->click('.phpdebugbar-tab-settings')

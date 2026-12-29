@@ -60,9 +60,9 @@ class LivewireBrowserTest extends BrowserTestCase
         return [ServiceProvider::class, LivewireServiceProvider::class];
     }
 
-    public function testLivewireCollectsComponents()
+    public function testLivewireCollectsComponents(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/livewire-component')
                 ->waitFor('[wire\\:id]')
                 ->waitFor('.phpdebugbar')
@@ -71,7 +71,7 @@ class LivewireBrowserTest extends BrowserTestCase
                 ->click('.phpdebugbar-tab[data-collector="livewire"]')
                 ->assertSee('1 Livewire component')
                 ->assertSee('You are #1')
-                ->with('.phpdebugbar-widgets-list-item', function ($queriesPane) {
+                ->with('.phpdebugbar-widgets-list-item', function ($queriesPane): void {
                     $queriesPane->assertSee('DummyComponent')
                         ->click('.phpdebugbar-widgets-name')
                         ->assertSee('Params')
@@ -85,9 +85,9 @@ class LivewireBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testLivewireCollectsView()
+    public function testLivewireCollectsView(): void
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('web/livewire-view')
                 ->waitFor('.phpdebugbar')
                 ->click('.phpdebugbar-tab-settings')
@@ -95,7 +95,7 @@ class LivewireBrowserTest extends BrowserTestCase
                 ->click('.phpdebugbar-tab[data-collector="livewire"]')
                 ->assertSee('1 Livewire component')
                 ->assertSee('You are #1')
-                ->with('.phpdebugbar-widgets-list-item', function ($queriesPane) {
+                ->with('.phpdebugbar-widgets-list-item', function ($queriesPane): void {
                     $queriesPane->assertSee('DummyComponent')
                         ->click('.phpdebugbar-widgets-name')
                         ->assertSee('Params')

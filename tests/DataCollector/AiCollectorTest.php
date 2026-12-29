@@ -36,7 +36,7 @@ class AiCollectorTest extends TestCase
         parent::setUp();
     }
 
-    public function testProviderRegistersCollectorWhenAiIsInstalled()
+    public function testProviderRegistersCollectorWhenAiIsInstalled(): void
     {
         debugbar()->enable();
         debugbar()->boot();
@@ -44,7 +44,7 @@ class AiCollectorTest extends TestCase
         static::assertInstanceOf(AiCollector::class, debugbar()->getCollector('ai'));
     }
 
-    public function testItRecordsAnAgentRunWithFoldedToolCallsAndUsage()
+    public function testItRecordsAnAgentRunWithFoldedToolCallsAndUsage(): void
     {
         $collector = new AiCollector();
 
@@ -84,7 +84,7 @@ class AiCollectorTest extends TestCase
         static::assertSame('sunny', $run['tools'][0]['result']);
     }
 
-    public function testToolBufferIsConsumedPerInvocation()
+    public function testToolBufferIsConsumedPerInvocation(): void
     {
         $collector = new AiCollector();
 
@@ -107,7 +107,7 @@ class AiCollectorTest extends TestCase
         static::assertCount(0, $runs[1]['tools']); // second run has no buffered tools
     }
 
-    public function testResetClearsTheAgentRuns()
+    public function testResetClearsTheAgentRuns(): void
     {
         debugbar()->boot();
 
@@ -166,7 +166,7 @@ class AiCollectorTest extends TestCase
         return $cases;
     }
 
-    public function testItOmitsBodiesWhenValuesAreDisabled()
+    public function testItOmitsBodiesWhenValuesAreDisabled(): void
     {
         $collector = new AiCollector(collectValues: false);
 
@@ -196,7 +196,7 @@ class AiCollectorTest extends TestCase
         static::assertArrayNotHasKey('tools', $run);
     }
 
-    public function testItTruncatesLongBodies()
+    public function testItTruncatesLongBodies(): void
     {
         $collector = new AiCollector();
 

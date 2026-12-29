@@ -17,7 +17,7 @@ class LivewireMfcCollectorTest extends TestCase
         return [ServiceProvider::class, LivewireServiceProvider::class];
     }
 
-    public function testItLinksToTheSourceOfAMultiFileComponent()
+    public function testItLinksToTheSourceOfAMultiFileComponent(): void
     {
         if (version_compare(InstalledVersions::getVersion('livewire/livewire'), '4.0', '<')) {
             static::markTestSkipped('Multi-file components require Livewire 4.');

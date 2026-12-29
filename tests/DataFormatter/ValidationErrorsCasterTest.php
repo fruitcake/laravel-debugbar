@@ -17,14 +17,14 @@ class ValidationErrorsCasterTest extends TestCase
         parent::getEnvironmentSetUp($app);
 
         // Force the Debugbar to boot so registerDataFormatter() runs and installs the casters.
-        $app->resolving(LaravelDebugbar::class, function ($debugbar) {
+        $app->resolving(LaravelDebugbar::class, function ($debugbar): void {
             $refObject = new \ReflectionObject($debugbar);
             $refProperty = $refObject->getProperty('enabled');
             $refProperty->setValue($debugbar, true);
         });
     }
 
-    public function testViewErrorBagMessagesAreNotCutOffByMaxDepth()
+    public function testViewErrorBagMessagesAreNotCutOffByMaxDepth(): void
     {
         $bag = new ViewErrorBag();
         $bag->put('default', new MessageBag([
@@ -39,7 +39,7 @@ class ValidationErrorsCasterTest extends TestCase
         static::assertStringNotContainsString('_cut', $json);
     }
 
-    public function testBareMessageBagMessagesAreNotCutOffByMaxDepth()
+    public function testBareMessageBagMessagesAreNotCutOffByMaxDepth(): void
     {
         $bag = new MessageBag([
             'name' => ['The name field is required.'],
@@ -53,7 +53,7 @@ class ValidationErrorsCasterTest extends TestCase
         static::assertStringNotContainsString('_cut', $json);
     }
 
-    public function testMultipleNamedBagsAreAllFlattened()
+    public function testMultipleNamedBagsAreAllFlattened(): void
     {
         // Laravel's documented pattern for pages with more than one form,
         // e.g. $errors->getBag('login') / withErrors($errors, 'register').
@@ -69,7 +69,7 @@ class ValidationErrorsCasterTest extends TestCase
         static::assertStringNotContainsString('_cut', $json);
     }
 
-    public function testEmptyViewErrorBagDoesNotError()
+    public function testEmptyViewErrorBagDoesNotError(): void
     {
         // The default state shared with every view when there are no validation errors.
         $formatted = DataCollector::getDefaultDataFormatter()->formatVar(new ViewErrorBag());
