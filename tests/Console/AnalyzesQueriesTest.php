@@ -33,6 +33,43 @@ class AnalyzesQueriesTest extends TestCase
         );
     }
 
+    public function testNormalizeStripsStringLiteralsWithBackslashEscapedQuotes(): void
+    {
+        // MySQL escapes quotes with a backslash when the bindings are rendered
+        static::assertSame(
+            'select * from users where name = ? and id = ?',
+            $this->normalizeSql("select * from users where name = 'O\\'Brien' and id = 1")
+        );
+        static::assertSame(
+            'select * from users where path = ? and id = ?',
+            $this->normalizeSql("select * from users where path = 'C:\\\\' and id = 1")
+        );
+    }
+
+    public function testNormalizeStripsStringLiteralsEndingInABackslash(): void
+    {
+        // Other databases double the quote and keep a backslash as a plain character
+        static::assertSame(
+            'select * from users where name = ? and id = ?',
+            $this->normalizeSql("select * from users where name = 'O''Brien' and id = 1")
+        );
+        static::assertSame(
+            'select * from users where path = ? and name = ?',
+            $this->normalizeSql("select * from users where path = 'C:\\' and name = 'x'")
+        );
+    }
+
+    public function testNPlusOneGroupsQueriesWithBackslashEscapedQuotes(): void
+    {
+        $groups = $this->nPlusOneGroups([
+            $this->stmt("select * from users where name = 'O\\'Brien' limit 1"),
+            $this->stmt("select * from users where name = 'Smith' limit 1"),
+        ]);
+
+        static::assertCount(1, $groups);
+        static::assertSame([0, 1], array_values($groups)[0]);
+    }
+
     public function testNormalizeKeepsIdentifiersContainingDigits(): void
     {
         static::assertStringContainsString('posts2', $this->normalizeSql('select * from posts2 where id = 1'));
