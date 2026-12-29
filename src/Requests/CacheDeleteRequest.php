@@ -17,6 +17,7 @@ class CacheDeleteRequest extends FormRequest
     {
         return [
             'key' => ['required', 'string'],
+            'store' => ['sometimes', 'string'],
             'tags' => ['sometimes', 'array'],
             'tags.*' => ['string'],
         ];

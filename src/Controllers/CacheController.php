@@ -15,11 +15,14 @@ class CacheController
      */
     public function delete(CacheManager $cache, CacheDeleteRequest $request): \Illuminate\Http\JsonResponse
     {
+        /** @var \Illuminate\Cache\Repository $store */
+        $store = $cache->store($request->validated('store'));
+
         if ($tags = $request->validated('tags')) {
-            $cache = $cache->tags($tags);
+            $store = $store->tags($tags);
         }
 
-        $success = $cache->forget($request->validated('key'));
+        $success = $store->forget($request->validated('key'));
 
         return response()->json(compact('success'));
     }

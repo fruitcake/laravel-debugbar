@@ -57,6 +57,30 @@ class CacheControllerTest extends DebugbarTest
         $this->deleteJson($url)->assertUnprocessable();
     }
 
+    public function testItDeletesCacheKeyFromTheStoreOfTheEvent(): void
+    {
+        $this->app['config']->set('cache.stores.second', ['driver' => 'array']);
+        Cache::put('test-key', 'default-value');
+        Cache::store('second')->put('test-key', 'second-value');
+
+        $measures = debugbar()->getCollector('cache')->collect()['measures'];
+        $this->delete($measures[1]['delete_url'])->assertOk()->assertJson(['success' => true]);
+
+        static::assertFalse(Cache::store('second')->has('test-key'));
+        static::assertTrue(Cache::has('test-key'));
+    }
+
+    public function testItHasNoDeleteUrlForAStoreThatIsNotInTheConfig(): void
+    {
+        Cache::put('test-key', 'default-value');
+        Cache::build(['driver' => 'array'])->put('test-key', 'on-demand-value');
+
+        $measures = debugbar()->getCollector('cache')->collect()['measures'];
+
+        static::assertArrayHasKey('delete_url', $measures[0]);
+        static::assertArrayNotHasKey('delete_url', $measures[1]);
+    }
+
     /** @return array<string, list<string>> */
     public static function cacheKeyProvider(): array
     {
