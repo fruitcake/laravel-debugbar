@@ -426,6 +426,7 @@ table.phpdebugbar-widgets-explain.phpdebugbar-widgets-explain-full td {
     max-width: none;
     white-space: normal;
     word-break: break-word;
+    vertical-align: top;
     cursor: default;
 }
 
