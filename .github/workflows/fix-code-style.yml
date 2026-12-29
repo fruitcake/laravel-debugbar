@@ -24,10 +24,10 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
 
             - name: Setup PHP
-              uses: shivammathur/setup-php@v2
+              uses: shivammathur/setup-php@2.41.0
               with:
                   php-version: 8.4
                   coverage: none
@@ -40,6 +40,6 @@ jobs:
               run: vendor/bin/pint
 
             - name: Commit changes
-              uses: stefanzweifel/git-auto-commit-action@v7
+              uses: stefanzweifel/git-auto-commit-action@v7.3.1
               with:
                   commit_message: Fix CS
