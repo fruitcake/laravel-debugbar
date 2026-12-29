@@ -118,7 +118,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         config(['view.paths' => array_merge(config('view.paths'), [__DIR__ . '/resources/views'])]);
     }
 
-    public function testItStacksOnRedirect()
+    public function testItStacksOnRedirect(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/redirect')
@@ -132,7 +132,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItInjectsOnPlainText()
+    public function testItInjectsOnPlainText(): void
     {
         $this->browse(function ($browser) {
             $browser->visit('web/plain')
@@ -142,7 +142,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItInjectsOnHtml()
+    public function testItInjectsOnHtml(): void
     {
         $this->browse(function ($browser) {
             $browser->visit('web/html')
@@ -152,7 +152,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItDoesntInjectOnJson()
+    public function testItDoesntInjectOnJson(): void
     {
         $this->browse(function ($browser) {
             $browser->visit('api/ping')
@@ -162,7 +162,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testItCapturesAjaxRequests()
+    public function testItCapturesAjaxRequests(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/ajax')
@@ -175,7 +175,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseTabIsClickable()
+    public function testDatabaseTabIsClickable(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/plain')
@@ -187,7 +187,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueries()
+    public function testDatabaseCollectsQueries(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/query')
@@ -210,7 +210,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueriesWithCustomPrototype()
+    public function testDatabaseCollectsQueriesWithCustomPrototype(): void
     {
         if (version_compare($this->app->version(), '10', '<')) {
             static::markTestSkipped('This test is not compatible with Laravel 9.x and below');
@@ -237,7 +237,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueriesWithSoftLimit()
+    public function testDatabaseCollectsQueriesWithSoftLimit(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/query/200')
@@ -253,7 +253,7 @@ class DebugbarBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testDatabaseCollectsQueriesWithHardLimit()
+    public function testDatabaseCollectsQueriesWithHardLimit(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/query/600')

@@ -16,7 +16,7 @@ class QueryCollectorRuntimeDatabaseTest extends TestCase
         $app['config']->set('debugbar.options.db.explain', false);
     }
 
-    public function testCollectsQueriesFromRuntimeConnections()
+    public function testCollectsQueriesFromRuntimeConnections(): void
     {
         if (version_compare($this->app->version(), '10', '<')) {
             static::markTestSkipped('This test is not compatible with Laravel 9.x and below');
@@ -50,7 +50,7 @@ class QueryCollectorRuntimeDatabaseTest extends TestCase
         });
     }
 
-    public function testCollectsQueriesFromRuntimeConnectionsWithoutConnectUsing()
+    public function testCollectsQueriesFromRuntimeConnectionsWithoutConnectUsing(): void
     {
         debugbar()->enable();
 

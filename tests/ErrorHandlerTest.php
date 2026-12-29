@@ -36,7 +36,7 @@ class ErrorHandlerTest extends TestCase
         $app['config']->set('debugbar.error_level', E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
     }
 
-    public function testErrorHandlerRespectsCustomErrorLevel()
+    public function testErrorHandlerRespectsCustomErrorLevel(): void
     {
         $app = $this->app;
 
@@ -70,7 +70,7 @@ class ErrorHandlerTest extends TestCase
         }
     }
 
-    public function testPreviousErrorHandlerReceivesTheOriginalFile()
+    public function testPreviousErrorHandlerReceivesTheOriginalFile(): void
     {
         $received = null;
         set_error_handler(function (int $level, string $message, string $file, int $line) use (&$received): bool {
@@ -99,7 +99,7 @@ class ErrorHandlerTest extends TestCase
         );
     }
 
-    public function testBootWithAnExistingTimeCollector()
+    public function testBootWithAnExistingTimeCollector(): void
     {
         $debugbar = new LaravelDebugbar($this->app, $this->app['request']);
         $this->app->instance(LaravelDebugbar::class, $debugbar);

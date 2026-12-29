@@ -16,7 +16,7 @@ class QueryCollectorTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testItReplacesQuestionMarksBindingsCorrectly()
+    public function testItReplacesQuestionMarksBindingsCorrectly(): void
     {
         $this->loadLaravelMigrations();
 
@@ -43,7 +43,7 @@ class QueryCollectorTest extends TestCase
         });
     }
 
-    public function testDollarBindingsArePresentedCorrectly()
+    public function testDollarBindingsArePresentedCorrectly(): void
     {
         debugbar()->boot();
 
@@ -218,7 +218,7 @@ class QueryCollectorTest extends TestCase
         });
     }
 
-    public function testFindingCorrectPathForView()
+    public function testFindingCorrectPathForView(): void
     {
         debugbar()->boot();
 

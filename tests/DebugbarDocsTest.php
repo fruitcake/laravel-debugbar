@@ -31,7 +31,7 @@ class DebugbarDocsTest extends TestCase
         });
     }
 
-    public function testItInjectsOnDocs()
+    public function testItInjectsOnDocs(): void
     {
         /** @var Router $router */
         $router = $this->app['router'];

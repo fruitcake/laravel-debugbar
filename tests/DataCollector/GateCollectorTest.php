@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 
 class GateCollectorTest extends TestCase
 {
-    public function testItCollectsGateChecks()
+    public function testItCollectsGateChecks(): void
     {
         debugbar()->boot();
 
@@ -77,7 +77,7 @@ class GateCollectorTest extends TestCase
         );
     }
 
-    public function testItCollectsGateChecksWithAClassNameTarget()
+    public function testItCollectsGateChecksWithAClassNameTarget(): void
     {
         debugbar()->boot();
 
@@ -120,7 +120,7 @@ class GateCollectorTest extends TestCase
         );
     }
 
-    public function testResetClearsTheGateChecks()
+    public function testResetClearsTheGateChecks(): void
     {
         debugbar()->boot();
 

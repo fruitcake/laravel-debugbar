@@ -31,7 +31,7 @@ class RouteCollectorTest extends TestCase
         parent::getEnvironmentSetUp($app);
     }
 
-    public function testItCollectsRouteUri()
+    public function testItCollectsRouteUri(): void
     {
         $this->get('web/html');
         static::assertSame('GET web/html', $this->routeCollector->collect()['uri']);
@@ -43,7 +43,7 @@ class RouteCollectorTest extends TestCase
     /**
      * @dataProvider controllerData
      */
-    public function testItCollectsWithControllerHandler($controller, $file, $url)
+    public function testItCollectsWithControllerHandler($controller, $file, $url): void
     {
         $this->get('web/show');
 
@@ -61,7 +61,7 @@ class RouteCollectorTest extends TestCase
     /**
      * @dataProvider viewComponentData
      */
-    public function testItCollectsWithViewComponentHandler($controller, $file, $url)
+    public function testItCollectsWithViewComponentHandler($controller, $file, $url): void
     {
         $this->get('web/view');
 
@@ -76,7 +76,7 @@ class RouteCollectorTest extends TestCase
     /**
      * @dataProvider closureData
      */
-    public function testItCollectsWithClosureHandler($file)
+    public function testItCollectsWithClosureHandler($file): void
     {
         RouteCollector::setDefaultDataFormatter(new HtmlDataFormatter());
 
@@ -91,7 +91,7 @@ class RouteCollectorTest extends TestCase
         static::assertStringContainsString($file, $collected['file']['value']);
     }
 
-    public function testItCollectsMiddleware()
+    public function testItCollectsMiddleware(): void
     {
         $this->call('POST', 'web/mw');
 
@@ -103,7 +103,7 @@ class RouteCollectorTest extends TestCase
     }
 
     #[DataProvider('groupAttributeData')]
-    public function testItCollectsRouteWithGroupAttribute(mixed $attribute, ?string $expected)
+    public function testItCollectsRouteWithGroupAttribute(mixed $attribute, ?string $expected): void
     {
         $this->app['router']->group(['group' => $attribute], function ($router) {
             $router->get('web/group-attribute', function () {

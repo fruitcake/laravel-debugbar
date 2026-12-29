@@ -45,7 +45,7 @@ class PennantCollectorTest extends TestCase
         );
     }
 
-    public function testItCollectsPennantValues()
+    public function testItCollectsPennantValues(): void
     {
         debugbar()->boot();
 

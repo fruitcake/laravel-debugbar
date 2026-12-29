@@ -46,7 +46,7 @@ class LivewireRouteInformationTest extends TestCase
     }
 
     #[DataProvider('livewirePayloads')]
-    public function testRouteCollectorLinksTheCalledLivewireMethod(array $updates, array $calls, ?string $method)
+    public function testRouteCollectorLinksTheCalledLivewireMethod(array $updates, array $calls, ?string $method): void
     {
         $this->postLivewireUpdate($updates, $calls);
 
@@ -56,7 +56,7 @@ class LivewireRouteInformationTest extends TestCase
     }
 
     #[DataProvider('livewirePayloads')]
-    public function testRequestCollectorLinksTheCalledLivewireMethod(array $updates, array $calls, ?string $method)
+    public function testRequestCollectorLinksTheCalledLivewireMethod(array $updates, array $calls, ?string $method): void
     {
         $this->postLivewireUpdate($updates, $calls);
 

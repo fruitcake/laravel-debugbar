@@ -60,7 +60,7 @@ class LivewireBrowserTest extends BrowserTestCase
         return [ServiceProvider::class, LivewireServiceProvider::class];
     }
 
-    public function testLivewireCollectsComponents()
+    public function testLivewireCollectsComponents(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/livewire-component')
@@ -85,7 +85,7 @@ class LivewireBrowserTest extends BrowserTestCase
         });
     }
 
-    public function testLivewireCollectsView()
+    public function testLivewireCollectsView(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('web/livewire-view')

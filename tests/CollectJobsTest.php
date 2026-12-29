@@ -42,7 +42,7 @@ class CollectJobsTest extends TestCase
         parent::tearDown();
     }
 
-    public function testItStoresFailedJobsWithoutLeakingIntoTheNextJob()
+    public function testItStoresFailedJobsWithoutLeakingIntoTheNextJob(): void
     {
         $this->loadLaravelMigrations();
         $this->createJobsTable();
@@ -72,7 +72,7 @@ class CollectJobsTest extends TestCase
         static::assertSame(0, $succeeded['exceptions']['count']);
     }
 
-    public function testTransactionEventsAreNotCollectedWhileDebugbarIsDisabled()
+    public function testTransactionEventsAreNotCollectedWhileDebugbarIsDisabled(): void
     {
         debugbar()->enable();
         debugbar()->boot();

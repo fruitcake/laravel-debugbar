@@ -14,7 +14,7 @@ class ModelsCollectorTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testItCollectsRetrievedModels()
+    public function testItCollectsRetrievedModels(): void
     {
         $this->loadLaravelMigrations();
         debugbar()->boot();

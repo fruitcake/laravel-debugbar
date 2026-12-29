@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 
 class HttpClientCollectorTest extends TestCase
 {
-    public function testItCollectsResponseReceivedEvents()
+    public function testItCollectsResponseReceivedEvents(): void
     {
         $collector = new HttpClientCollector();
 
@@ -40,7 +40,7 @@ class HttpClientCollectorTest extends TestCase
         static::assertArrayHasKey('details', $requestData);
     }
 
-    public function testItCollectsConnectionFailedEvents()
+    public function testItCollectsConnectionFailedEvents(): void
     {
         $collector = new HttpClientCollector();
 
@@ -67,7 +67,7 @@ class HttpClientCollectorTest extends TestCase
         }
     }
 
-    public function testItMasksAuthorizationHeader()
+    public function testItMasksAuthorizationHeader(): void
     {
         HttpClientCollector::setDefaultDataFormatter(new HtmlDataFormatter());
         $collector = new HttpClientCollector();
@@ -92,7 +92,7 @@ class HttpClientCollectorTest extends TestCase
         static::assertStringNotContainsString('secret-token', $requestData['details']['request_headers']);
     }
 
-    public function testItCollectsMultipleEvents()
+    public function testItCollectsMultipleEvents(): void
     {
         $collector = new HttpClientCollector();
 
@@ -117,7 +117,7 @@ class HttpClientCollectorTest extends TestCase
         static::assertEquals('POST', $data['requests'][1]['method']);
     }
 
-    public function testItDoesNotLoadLargeResponsesIntoMemory()
+    public function testItDoesNotLoadLargeResponsesIntoMemory(): void
     {
         $collector = new HttpClientCollector();
 
@@ -143,7 +143,7 @@ class HttpClientCollectorTest extends TestCase
     #[TestWith(['', 'application/json'])]
     #[TestWith(['', 'text/plain'])]
     #[TestWith(["\n  ", 'text/plain'])]
-    public function testItDoesNotShowMaskedValuesOfLargeJsonResponses(string $prefix, string $contentType)
+    public function testItDoesNotShowMaskedValuesOfLargeJsonResponses(string $prefix, string $contentType): void
     {
         $collector = new HttpClientCollector();
         $collector->addMaskedKeys(['pin']);

@@ -12,7 +12,7 @@ class ViewCollectorTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testIdeLinksAreAbsolutePaths()
+    public function testIdeLinksAreAbsolutePaths(): void
     {
 
         debugbar()->boot();

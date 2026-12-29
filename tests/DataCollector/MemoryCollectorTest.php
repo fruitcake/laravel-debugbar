@@ -8,7 +8,7 @@ use Fruitcake\LaravelDebugbar\Tests\TestCase;
 
 class MemoryCollectorTest extends TestCase
 {
-    public function testItResetsPeakUsageWhenConfigured()
+    public function testItResetsPeakUsageWhenConfigured(): void
     {
         config()->set('debugbar.options.memory.reset_peak', true);
 

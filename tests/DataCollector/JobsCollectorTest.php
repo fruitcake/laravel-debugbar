@@ -26,7 +26,7 @@ class JobsCollectorTest extends TestCase
         parent::getEnvironmentSetUp($app);
     }
 
-    public function testItCollectsDispatchedJobs()
+    public function testItCollectsDispatchedJobs(): void
     {
         $this->loadLaravelMigrations();
         $this->createJobsTable();
