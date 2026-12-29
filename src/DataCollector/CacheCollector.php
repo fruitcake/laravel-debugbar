@@ -90,10 +90,19 @@ class CacheCollector extends TimeDataCollector implements AssetProvider, Resetta
             $this->addTimeMeasure('Cache ' . $label . "\t" . ($params['key'] ?? ''), $startTime, $time);
         }
 
-        if (isset($event->key) && in_array($label, ['hit', 'written'], true) && Route::has('debugbar.cache.delete')) {
+        $store = $params['storeName'] ?? null;
+
+        if (
+            isset($event->key)
+            && in_array($label, ['hit', 'written'], true)
+            && Route::has('debugbar.cache.delete')
+            // The delete route cannot find stores that are not in the config, like Cache::build()
+            && ($store === null || config("cache.stores.$store") !== null)
+        ) {
             $measureIndex = array_key_last($this->measures);
             $this->measures[$measureIndex]['delete_url'] = url()->signedRoute('debugbar.cache.delete', [
                 'key' => (string) $event->key,
+                'store' => $store,
                 'tags' => $params['tags'] ?? [],
             ]);
         }
