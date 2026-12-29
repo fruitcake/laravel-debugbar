@@ -1,0 +1,21 @@
+# What differs from Plumber's defaults for .github/workflows/plumber.yml:
+# https://github.com/getplumber/plumber/blob/main/defaultConfig/.plumber.yaml
+extends: plumber:default
+version: "2.0"
+
+github:
+  controls:
+    # The actions these workflows already use, on top of the default list. A
+    # new third-party action shows up in the check until it is added here.
+    githubActionMustComeFromAuthorizedSources:
+      trustedGithubActions:
+        - release-drafter/release-drafter
+        - shivammathur/setup-php
+        - stefanzweifel/changelog-updater-action
+        - stefanzweifel/git-auto-commit-action
+
+    # A repository setting only an administrator can change. Delete this block
+    # once a ruleset on all tags restricts creations, updates and deletions
+    # (Settings > Rules > Rulesets).
+    tagMustBeProtected:
+      enabled: false
