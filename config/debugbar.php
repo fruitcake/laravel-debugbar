@@ -49,6 +49,7 @@ return [
         'session'         => env('DEBUGBAR_COLLECTORS_SESSION', false),         // Display session data
         'symfony_request' => env('DEBUGBAR_COLLECTORS_SYMFONY_REQUEST', true),  // Default Request Data
         'mail'            => env('DEBUGBAR_COLLECTORS_MAIL', true),             // Catch mail messages
+        'notifications'   => env('DEBUGBAR_COLLECTORS_NOTIFICATIONS', true),    // Catch mail messages
         'laravel'         => env('DEBUGBAR_COLLECTORS_LARAVEL', true),          // Laravel version and environment
         'events'          => env('DEBUGBAR_COLLECTORS_EVENTS', false),          // All events fired
         'logs'            => env('DEBUGBAR_COLLECTORS_LOGS', false),            // Add the latest log messages
@@ -120,6 +121,9 @@ return [
         'mail' => [
             'timeline' => env('DEBUGBAR_OPTIONS_MAIL_TIMELINE', true),  // Add mails to the timeline
             'show_body' => env('DEBUGBAR_OPTIONS_MAIL_SHOW_BODY', true),
+        ],
+        'notifications' => [
+            'timeline' => env('DEBUGBAR_OPTIONS_NOTIFICATIONS_TIMELINE', true),  // Add notifications to the timeline
         ],
         'views' => [
             'timeline' => env('DEBUGBAR_OPTIONS_VIEWS_TIMELINE', true),                  // Add the views to the timeline

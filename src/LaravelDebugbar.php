@@ -31,6 +31,7 @@ use Fruitcake\LaravelDebugbar\CollectorProviders\MailCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\MemoryCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\MessagesCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\ModelsCollectorProvider;
+use Fruitcake\LaravelDebugbar\CollectorProviders\NotificationCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\PennantCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\PhpInfoCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\RouteCollectorProvider;
@@ -255,6 +256,7 @@ class LaravelDebugbar extends DebugBar
             'livewire' => LivewireCollectorProvider::class,
             'inertia' => InertiaCollectorProvider::class,
             'mail' => MailCollectorProvider::class,
+            'notifications' => NotificationCollectorProvider::class,
             'auth' => AuthCollectorProvider::class,
             'gate' => GateCollectorProvider::class,
             'cache' => CacheCollectorProvider::class,

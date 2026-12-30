@@ -182,6 +182,28 @@ class Converter
             }
         }
 
+        if (isset($data['notifications']['templates'])) {
+            $output['notifications'] = [];
+            foreach ($data['notifications']['templates'] as $notif) {
+                $params = $notif['params'];
+                if ($params['subject'] ?? false) {
+                    $output['notifications'][] = $notif['params'] + ['type' => 'mail'];
+                    continue;
+                }
+
+                $output['notifications'][] = [
+                    'subject' => $notif['name'],
+                    'from'    => '',
+                    'to'      => $params['notifiable'],
+                    'content' => json_encode($params['content']),
+                    'type'    => $notif['type'],
+                    'data'    => $params,
+                    'time'    => microtime(true),
+                    'trace'   => null,
+                ];
+            }
+        }
+
         if (isset($data['symfonymailer_mails']['mails'])) {
             foreach ($data['symfonymailer_mails']['mails'] as $mail) {
                 $output['emailsData'][] = [
