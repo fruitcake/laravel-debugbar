@@ -7,6 +7,7 @@
 .editorconfig export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
+.plumber.yaml export-ignore
 /CHANGELOG.md export-ignore
 phpunit.xml.dist export-ignore
 /phpstan.neon export-ignore
