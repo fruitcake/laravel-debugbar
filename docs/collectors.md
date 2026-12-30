@@ -33,6 +33,7 @@ These collectors can be enabled in the config:
 - [Memory](#memory): Memory usage
 - [Config](#config): Display the values from the config files.
 - [Cache](#cache): Display all cache events. 
+- [Redis](#redis): Show the executed Redis commands
 - [Models](#models): Loaded Models
 - [Jobs](#jobs): Sent emails
 - [Logs](#logs): Logs from the log files
@@ -76,6 +77,7 @@ To enable or disable any of the collectors, set the configuration to `true` or `
         'files'           => false, // Show the included files
         'config'          => false, // Display config settings
         'cache'           => false, // Display cache events
+        'redis'           => false, // Display Redis commands
         'models'          => false,  // Display models
         'livewire'        => true,  // Display Livewire (when available)
         'jobs'            => false, // Display dispatched jobs
@@ -482,6 +484,38 @@ Show the hits/misses of the Cache in a Timeline.
 ```
 
 </details>
+
+## Redis { #redis }
+
+<!-- md:version v4.5.0 -->
+<!-- md:feature collectors.redis -->
+<!-- md:default false -->
+
+Shows the Redis commands of the request with their arguments, connection and duration. The commands of the cache, session and queue are included when they use Redis. The arguments are not masked, so set `values` to `false` to hide private data.
+
+<details><summary>config/debugbar.php</summary>
+
+```php
+    'options' => [
+        'redis' => [
+            'values' => true,    // Collect all arguments, false for only the first one (usually the key)
+            'limit' => 500,      // After the limit, commands are only counted. Use 0 for no limit
+            'timeline' => false, // Add Redis commands to the timeline
+        ],
+    ],
+```
+
+</details>
+
+!!! note
+
+    Only commands for which Laravel fires an event are shown. There is no event for:
+
+    - Commands inside `Redis::pipeline()` and `Redis::transaction()`. Newer Laravel versions also use a pipeline for some cache methods, like `Cache::putMany()`.
+    - `subscribe` and `psubscribe`, and everything that is called on `Redis::client()`.
+    - `scan`, `hscan`, `sscan` and `zscan` with PhpRedis.
+
+    Failed commands need Laravel 12.45 or higher. PhpRedis returns `false` for most errors instead of failing.
 
 ## Models { #models }
 

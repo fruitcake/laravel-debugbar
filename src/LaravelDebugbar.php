@@ -33,6 +33,7 @@ use Fruitcake\LaravelDebugbar\CollectorProviders\MessagesCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\ModelsCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\PennantCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\PhpInfoCollectorProvider;
+use Fruitcake\LaravelDebugbar\CollectorProviders\RedisCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\RouteCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\TimeCollectorProvider;
 use Fruitcake\LaravelDebugbar\CollectorProviders\ViewsCollectorProvider;
@@ -258,6 +259,7 @@ class LaravelDebugbar extends DebugBar
             'auth' => AuthCollectorProvider::class,
             'gate' => GateCollectorProvider::class,
             'cache' => CacheCollectorProvider::class,
+            'redis' => RedisCollectorProvider::class,
             'jobs' => JobsCollectorProvider::class,
             'pennant' => PennantCollectorProvider::class,
             'ai' => AiCollectorProvider::class,

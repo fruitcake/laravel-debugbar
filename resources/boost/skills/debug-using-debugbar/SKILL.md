@@ -72,7 +72,7 @@ php artisan debugbar:get {id} --collector=exceptions
 ```
 
 Pick the collector by issue type:
-- **Error/500** → `exceptions` · **Slow page** → `queries`, `time` · **Auth** → `auth`, `gate` · **Cache** → `cache`
+- **Error/500** → `exceptions` · **Slow page** → `queries`, `time` · **Auth** → `auth`, `gate` · **Cache** → `cache`, `redis`
 - **N+1 / ORM** → `queries`, `models` · **View overhead** → `views` · **External calls** → `http_client`
 - **Log output** → `log` (Laravel log events), `messages` (`debug()` calls), `logs` (log file tail)
 

@@ -54,6 +54,7 @@ return [
         'logs'            => env('DEBUGBAR_COLLECTORS_LOGS', false),            // Add the latest log messages
         'config'          => env('DEBUGBAR_COLLECTORS_CONFIG', false),          // Display config settings
         'cache'           => env('DEBUGBAR_COLLECTORS_CACHE', true),            // Display cache events
+        'redis'           => env('DEBUGBAR_COLLECTORS_REDIS', false),           // Display Redis commands
         'models'          => env('DEBUGBAR_COLLECTORS_MODELS', true),           // Display models
         'livewire'        => env('DEBUGBAR_COLLECTORS_LIVEWIRE', true),         // Display Livewire (when available)
         'inertia'         => env('DEBUGBAR_COLLECTORS_INERTIA', true),          // Display Inertia (when available)
@@ -153,6 +154,11 @@ return [
         'cache' => [
             'values' => env('DEBUGBAR_OPTIONS_CACHE_VALUES', true), // Collect cache values
             'timeline' => env('DEBUGBAR_OPTIONS_CACHE_TIMELINE', false),  // Add cache events to the timeline
+        ],
+        'redis' => [
+            'values' => env('DEBUGBAR_OPTIONS_REDIS_VALUES', true), // Collect all arguments, false for only the first one (usually the key)
+            'limit' => (int) env('DEBUGBAR_OPTIONS_REDIS_LIMIT', 500), // After the limit, commands are only counted. Use 0 for no limit
+            'timeline' => env('DEBUGBAR_OPTIONS_REDIS_TIMELINE', false),  // Add Redis commands to the timeline
         ],
         'http_client' => [
             'masked' => [],
