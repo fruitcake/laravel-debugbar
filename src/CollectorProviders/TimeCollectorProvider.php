@@ -30,9 +30,20 @@ class TimeCollectorProvider extends AbstractCollectorProvider
         }
 
         $events->listen(Routing::class, fn() => $timeCollector->startMeasure('Routing', null, 'time'));
-        $events->listen(RouteMatched::class, fn() => $timeCollector->stopMeasure('Routing'));
+        $events->listen(RouteMatched::class, fn() => $this->stopStartedMeasure($timeCollector, 'Routing'));
 
         $events->listen(PreparingResponse::class, fn() => $timeCollector->startMeasure('Preparing Response', null, 'time'));
-        $events->listen(ResponsePrepared::class, fn() => $timeCollector->stopMeasure('Preparing Response'));
+        $events->listen(ResponsePrepared::class, fn() => $this->stopStartedMeasure($timeCollector, 'Preparing Response'));
+    }
+
+    /**
+     * The measure is not running when Route::respondWithRoute() matches another route,
+     * or when a sub-request has already stopped it.
+     */
+    protected function stopStartedMeasure(TimeDataCollector $timeCollector, string $name): void
+    {
+        if ($timeCollector->hasStartedMeasure($name)) {
+            $timeCollector->stopMeasure($name);
+        }
     }
 }
