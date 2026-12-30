@@ -62,6 +62,38 @@ class Converter
             }
         }
 
+        if (isset($data['cache']['measures'])) {
+            $output['cacheReads'] = $output['cacheHits'] = $output['cacheWrites'] = $output['cacheDeletes'] = 0;
+            $output['cacheQueries'] = [];
+            foreach ($data['cache']['measures'] as $measure) {
+                $type = explode("\t", $measure['label'])[0];
+                $output['cacheQueries'][] = [
+                    'type' => $type,
+                    'key' => $measure['params']['key'],
+                    'expiration' => null,
+                    'time' => $measure['start'] ?? 0,
+                    'duration' => $measure['duration'] * 1000,
+                    'value' => json_encode($measure['params']['value'] ?? null),
+                    'connection' => null,
+                    'trace' => '',
+                ];
+                if ($type === 'hit') {
+                    $output['cacheHits']++;
+                    $output['cacheReads']++;
+                } elseif ($type === 'written') {
+                    $output['cacheWrites']++;
+                } elseif ($type === 'write_failed') {
+                    $output['cacheWrites']--;
+                } elseif (in_array($type, ['forgotten', 'flushed'], true)) {
+                    $output['cacheDeletes']++;
+                } elseif (in_array($type, ['forget_failed', 'flush_failed'], true)) {
+                    $output['cacheDeletes']--;
+                } elseif ($type !== 'missed') {
+                    $output['cacheReads']++;
+                }
+            }
+        }
+
         if (isset($data['route'])) {
             $route = $data['route'];
 
