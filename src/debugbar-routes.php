@@ -8,6 +8,7 @@ use Fruitcake\LaravelDebugbar\Controllers\OpenHandlerController;
 use Fruitcake\LaravelDebugbar\Controllers\QueriesController;
 use Fruitcake\LaravelDebugbar\Controllers\TelescopeController;
 use Fruitcake\LaravelDebugbar\Middleware\DebugbarEnabled;
+use Fruitcake\LaravelDebugbar\Middleware\PreserveSession;
 use Fruitcake\LaravelDebugbar\Middleware\StopRecordingTelescope;
 
 $routeConfig = [
@@ -15,7 +16,7 @@ $routeConfig = [
     'domain' => app('config')->get('debugbar.route_domain'),
     'middleware' => array_merge(
         app('config')->get('debugbar.route_middleware', []),
-        [DebugbarEnabled::class, StopRecordingTelescope::class]
+        [PreserveSession::class, DebugbarEnabled::class, StopRecordingTelescope::class]
     ),
 ];
 
