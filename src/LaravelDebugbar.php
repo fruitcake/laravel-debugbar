@@ -977,7 +977,9 @@ class LaravelDebugbar extends DebugBar
 
             $headers = [];
             foreach ($collector->collect()['measures'] as $m) {
-                $headers[] = sprintf('app;desc="%s";dur=%F', str_replace(["\n", "\r"], ' ', str_replace('"', "'", $m['label'])), $m['duration'] * 1000);
+                // The description is an HTTP quoted-string, where a backslash escapes the next character
+                $label = str_replace(["\n", "\r"], ' ', str_replace('"', "'", $m['label']));
+                $headers[] = sprintf('app;desc="%s";dur=%F', addcslashes($label, '\\'), $m['duration'] * 1000);
             }
 
             $response->headers->set('Server-Timing', $headers, false);

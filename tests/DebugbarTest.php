@@ -131,6 +131,24 @@ class DebugbarTest extends TestCase
         }
     }
 
+    public function testServerTimingEscapesBackslashesInMeasureLabels(): void
+    {
+        $this->app['config']->set('debugbar.add_ajax_timing', true);
+
+        $this->app['router']->get('web/measures', function () {
+            debugbar()->addMeasure('App\Jobs\SendInvoice', 10.0, 10.5);
+            debugbar()->addMeasure('C:\temp\\', 10.0, 10.5);
+
+            return 'PONG';
+        });
+
+        $crawler = $this->call('GET', 'web/measures');
+
+        $timings = $crawler->headers->all('Server-Timing');
+        static::assertContains('app;desc="App\\\\Jobs\\\\SendInvoice";dur=500.000000', $timings);
+        static::assertContains('app;desc="C:\\\\temp\\\\";dur=500.000000', $timings);
+    }
+
     public function testItStoresRequestCorrelationIdFromHeader(): void
     {
         $meta = $this->collectMetaDataForRequest(
