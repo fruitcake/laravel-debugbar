@@ -84,9 +84,9 @@ class Converter
                     $output['cacheWrites']++;
                 } elseif ($type === 'write_failed') {
                     $output['cacheWrites']--;
-                } elseif (in_array($type, ['forgotten', 'flushed'])) {
+                } elseif (in_array($type, ['forgotten', 'flushed'], true)) {
                     $output['cacheDeletes']++;
-                } elseif (in_array($type, ['forget_failed', 'flush_failed'])) {
+                } elseif (in_array($type, ['forget_failed', 'flush_failed'], true)) {
                     $output['cacheDeletes']--;
                 } elseif ($type !== 'missed') {
                     $output['cacheReads']++;
