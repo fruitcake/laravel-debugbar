@@ -203,6 +203,13 @@ class RequestCollector extends SymfonyRequestCollector implements DataCollectorI
             if (class_exists($controller) && method_exists($controller, 'render')) {
                 $reflector = new \ReflectionMethod($controller, 'render');
                 $result['controller'] = $controller . '@render';
+            } elseif (method_exists($controller, '__invoke')) {
+                $invoke = new \ReflectionMethod($controller, '__invoke');
+                // Skip package code, like Route::view() or the __invoke() that every Livewire component has
+                if (!str_contains('/' . $this->normalizeFilePath($invoke->getFileName()), '/vendor/')) {
+                    $reflector = $invoke;
+                    $result['controller'] = $controller . '@__invoke';
+                }
             }
         }
 

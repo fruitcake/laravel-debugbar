@@ -6,10 +6,12 @@ namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use DebugBar\DataFormatter\HtmlDataFormatter;
 use Fruitcake\LaravelDebugbar\DataCollector\RouteCollector;
+use Fruitcake\LaravelDebugbar\Tests\Mocks\MockInvokableController;
 use Fruitcake\LaravelDebugbar\Tests\Mocks\RouteGroupBackedEnum;
 use Fruitcake\LaravelDebugbar\Tests\Mocks\RouteGroupEnum;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use DebugBar\DataCollector\DataCollector;
+use Illuminate\Routing\ViewController;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class RouteCollectorTest extends TestCase
@@ -56,6 +58,29 @@ class RouteCollectorTest extends TestCase
         static::assertStringContainsString($url, $collected['file']['xdebug_link']['url']);
         static::assertStringContainsString($controller, $collected['controller']['value']);
         static::assertStringContainsString($url, $collected['controller']['xdebug_link']['url']);
+    }
+
+    public function testItCollectsWithInvokableControllerHandler(): void
+    {
+        $this->app['router']->get('web/invoke', MockInvokableController::class);
+        $this->get('web/invoke');
+
+        $collected = $this->routeCollector->collect();
+
+        static::assertStringContainsString('MockInvokableController.php:9-12', $collected['file']['value']);
+        static::assertSame(MockInvokableController::class . '@__invoke', $collected['controller']['value']);
+        static::assertSame($collected['file']['xdebug_link'], $collected['controller']['xdebug_link']);
+    }
+
+    public function testItDoesNotLinkInvokableControllersFromPackages(): void
+    {
+        $this->app['router']->view('web/about', 'dashboard');
+        $this->get('web/about');
+
+        $collected = $this->routeCollector->collect();
+
+        static::assertSame('\\' . ViewController::class, $collected['controller']);
+        static::assertArrayNotHasKey('file', $collected);
     }
 
     /**

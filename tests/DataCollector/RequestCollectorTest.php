@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use Fruitcake\LaravelDebugbar\LaravelDebugbar;
+use Fruitcake\LaravelDebugbar\Tests\Mocks\MockInvokableController;
 use Fruitcake\LaravelDebugbar\Tests\Mocks\RouteGroupBackedEnum;
 use Fruitcake\LaravelDebugbar\Tests\Mocks\RouteGroupEnum;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
@@ -75,6 +76,20 @@ class RequestCollectorTest extends TestCase
 
         static::assertNotFalse(json_encode($collected), 'Request collector data must be JSON-serializable: ' . json_last_error_msg());
         static::assertSame(['_vd'], array_keys($collected['data']['middleware'][0]));
+    }
+
+    public function testItCollectsWithInvokableControllerHandler(): void
+    {
+        $this->app['router']->get('web/invoke', MockInvokableController::class);
+
+        (new \ReflectionProperty($this->app, 'isRunningInConsole'))->setValue($this->app, false);
+
+        $this->get('web/invoke');
+
+        $collected = debugbar()->getCollector('request')->collect()['data'];
+
+        static::assertStringContainsString('MockInvokableController.php:9-12', $collected['file']['value']);
+        static::assertSame(MockInvokableController::class . '@__invoke', $collected['controller']['value']);
     }
 
     public static function groupAttributeData(): array

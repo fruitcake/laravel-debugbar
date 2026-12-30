@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use Fruitcake\LaravelDebugbar\DataCollector\RequestCollector;
+use Fruitcake\LaravelDebugbar\DataCollector\RouteCollector;
 use Fruitcake\LaravelDebugbar\ServiceProvider;
+use Fruitcake\LaravelDebugbar\Tests\DataCollector\Livewire\ComponentWithoutRender;
 use Fruitcake\LaravelDebugbar\Tests\DataCollector\Livewire\DummyComponent;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Livewire\Livewire;
@@ -68,6 +70,18 @@ class LivewireRouteInformationTest extends TestCase
         })->call(new RequestCollector(request()));
 
         static::assertStringEndsWith($this->expectedFile($method), $collected['file']);
+    }
+
+    public function testPagesWithoutRenderMethodAreNotLinkedToLivewireItself(): void
+    {
+        $route = $this->app['router']->get('web/livewire', ComponentWithoutRender::class);
+
+        foreach ([new RouteCollector(), new RequestCollector(request())] as $collector) {
+            $collected = (fn(): array => $this->getRouteInformation($route))->call($collector);
+
+            static::assertSame(ComponentWithoutRender::class, $collected['controller']);
+            static::assertArrayNotHasKey('file', $collected);
+        }
     }
 
     private function postLivewireUpdate(array $updates, array $calls): void
