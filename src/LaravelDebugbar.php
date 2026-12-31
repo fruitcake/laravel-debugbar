@@ -553,6 +553,7 @@ class LaravelDebugbar extends DebugBar
             && !$this->isJsonRequest($request)
             && !$this->isJsonResponse($response)
             && !$response->headers->has('Content-Encoding')
+            && stripos((string) $response->headers->get('Content-Disposition'), 'attachment') !== 0
             && $response->getContent() !== false
             && in_array($request->getRequestFormat(), [null, 'html'], true)
         ) {

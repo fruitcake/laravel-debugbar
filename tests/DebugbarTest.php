@@ -66,6 +66,32 @@ class DebugbarTest extends TestCase
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
     }
 
+    #[DataProvider('attachmentDispositions')]
+    public function testItDoesntInjectOnAttachments(string $disposition): void
+    {
+        $crawler = $this->call('GET', 'web/download', ['disposition' => $disposition]);
+
+        static::assertSame("id,name\n1,Barry\n", $crawler->content());
+        static::assertStringContainsString('html', $crawler->headers->get('Content-Type'));
+        static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
+    }
+
+    public static function attachmentDispositions(): array
+    {
+        return [
+            'with filename' => ['attachment; filename="users.csv"'],
+            'without filename' => ['attachment'],
+            'uppercase' => ['ATTACHMENT; filename="users.csv"'],
+        ];
+    }
+
+    public function testItInjectsOnInlineDisposition(): void
+    {
+        $crawler = $this->call('GET', 'web/download', ['disposition' => 'inline; filename="attachment; users.html"']);
+
+        static::assertTrue(Str::contains($crawler->content(), 'debugbar'));
+    }
+
     public function testItInjectsOnHtml(): void
     {
         $crawler = $this->call('GET', 'web/html');
