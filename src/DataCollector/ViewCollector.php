@@ -88,7 +88,8 @@ class ViewCollector extends TemplateCollector
                     ($function === 'render' && $class === 'Illuminate\View\Compilers\BladeCompiler')
                     || ($function === '__callStatic' && $class === 'Illuminate\Support\Facades\Facade' && ($trace['args'][0] ?? null) === 'render')
                 )
-                && !str_contains($file, '/Illuminate/')
+                // There is no file when an internal function like array_map() calls render()
+                && !str_contains((string) $file, '/Illuminate/')
                 && !$render
             ) {
                 $render = [$name, 'render', [], $file];
