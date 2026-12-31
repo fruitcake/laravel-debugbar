@@ -82,6 +82,10 @@ class TestCase extends Orchestra
             return new Response(gzencode('<html><head></head><body>Pong</body></html>'), headers: ['Content-Encoding' => 'gzip']);
         });
 
+        $router->get('web/download', function () {
+            return response("id,name\n1,Barry\n", headers: ['Content-Disposition' => request('disposition')]);
+        });
+
         $router->get('web/fakejson', function () {
             return '{"foo":"bar"}';
         });
