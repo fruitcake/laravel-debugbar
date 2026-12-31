@@ -7,6 +7,7 @@ namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Blade;
 
 class ViewCollectorTest extends TestCase
 {
@@ -29,5 +30,17 @@ class ViewCollectorTest extends TestCase
                 $template['xdebug_link']['url'],
             );
         });
+    }
+
+    public function testItCollectsBladeRenderCalledByAnInternalFunction(): void
+    {
+        debugbar()->boot();
+
+        static::assertSame(['one', 'two'], array_map(Blade::render(...), ['one', 'two']));
+        static::assertSame(['three'], array_map([Blade::getFacadeRoot(), 'render'], ['three']));
+
+        $templates = debugbar()->getCollector('views')->collect()['templates'];
+
+        static::assertSame(['render', 'render', 'render'], array_column($templates, 'type'));
     }
 }
