@@ -118,7 +118,7 @@ class CacheCollector extends TimeDataCollector implements AssetProvider, Resetta
     {
         unset($params['value']);
 
-        return $class . ':' . substr(hash('sha256', json_encode($params)), 0, 12);
+        return $class . ':' . substr(hash('sha256', serialize($params)), 0, 12);
     }
 
     public function collect(): array
