@@ -14,9 +14,10 @@ class InertiaCollector extends TemplateCollector
 {
     public function addFromView(\Illuminate\View\View $view): void
     {
-        $data = $view->getData();
-        if (isset($data['page']['component'])) {
-            $this->addInertiaTemplate($data['page'], $view->getPath());
+        // Every view is checked, so `page` can be anything when it is not an Inertia root view
+        $page = $view->getData()['page'] ?? null;
+        if (is_array($page) && is_string($page['component'] ?? null) && is_array($page['props'] ?? [])) {
+            $this->addInertiaTemplate($page, $view->getPath());
         }
     }
 
