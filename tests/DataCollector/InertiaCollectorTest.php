@@ -6,6 +6,7 @@ namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
 use DebugBar\DataFormatter\JsonDataFormatter;
 use Fruitcake\LaravelDebugbar\DataCollector\InertiaCollector;
+use Fruitcake\LaravelDebugbar\Tests\Models\Person;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\FileViewFinder;
@@ -97,6 +98,27 @@ class InertiaCollectorTest extends TestCase
             'all data' => [true, ['users' => ['John Doe']]],
             'only keys' => ['keys', ['users']],
             'no data' => [false, []],
+        ];
+    }
+
+    #[DataProvider('pageVariableProvider')]
+    public function testItIgnoresAPageVariableThatIsNotAnInertiaPage(mixed $page): void
+    {
+        $collector = new InertiaCollector();
+
+        $collector->addFromView(view('dashboard', ['page' => $page]));
+
+        $this->assertSame(0, $collector->collect()['nb_templates']);
+    }
+
+    public static function pageVariableProvider(): array
+    {
+        return [
+            'object' => [(object) ['title' => 'About us']],
+            'model' => [new Person(['component' => 'hero'])],
+            'array' => [['component' => ['name' => 'hero']]],
+            'array with other props' => [['component' => 'hero', 'props' => 'large']],
+            'page number' => [2],
         ];
     }
 
