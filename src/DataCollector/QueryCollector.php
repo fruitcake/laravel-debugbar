@@ -705,10 +705,12 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
         $sql = $query['query'];
 
         if ($query['type'] === 'query' && $this->renderSqlWithParams) {
+            $bindings = $query['bindings'] ?? [];
             $grammar = $query['connection']->getQueryGrammar();
-            if ($grammar instanceof Grammar) {
+            // The grammar only substitutes positional bindings, not named ones (:name)
+            if ($grammar instanceof Grammar && array_is_list($bindings)) {
                 try {
-                    return $grammar->substituteBindingsIntoRawSql($sql, $query['bindings'] ?? []);
+                    return $grammar->substituteBindingsIntoRawSql($sql, $bindings);
                 } catch (\Throwable $e) {
                     // Continue using the old substitute
                 }
@@ -721,7 +723,7 @@ class QueryCollector extends DataCollector implements Renderable, AssetProvider,
                 // ignore error for non-pdo laravel drivers
             }
 
-            return $this->getQueryFormatter()->formatSqlWithBindings($sql, $query['bindings'] ?? [], $pdo);
+            return $this->getQueryFormatter()->formatSqlWithBindings($sql, $bindings, $pdo);
         }
 
         return $sql;
