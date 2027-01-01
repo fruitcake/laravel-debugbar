@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fruitcake\LaravelDebugbar\Tests\DataCollector;
 
+use Fruitcake\LaravelDebugbar\Tests\Mocks\RouteGroupBackedEnum;
 use Fruitcake\LaravelDebugbar\Tests\Models\Person;
 use Fruitcake\LaravelDebugbar\Tests\Models\User;
 use Fruitcake\LaravelDebugbar\Tests\TestCase;
@@ -118,6 +119,62 @@ class GateCollectorTest extends TestCase
             ],
             $gateError['context']
         );
+    }
+
+    public function testItCollectsModelsWithACompositeKey(): void
+    {
+        $model = new class (['role_id' => 1, 'user_id' => 2]) extends Person {
+            public $incrementing = false;
+
+            public function getKeyName(): array
+            {
+                return ['role_id', 'user_id'];
+            }
+        };
+
+        static::assertSame('view ' . $model::class . '(role_id=1, user_id=2)', $this->collectGateMessage($model));
+    }
+
+    public function testItCollectsModelsWithAnEnumKey(): void
+    {
+        $model = new class (['id' => 'admin']) extends Person {
+            public $incrementing = false;
+
+            protected $casts = ['id' => RouteGroupBackedEnum::class];
+        };
+
+        static::assertSame('view ' . $model::class . '(id=admin)', $this->collectGateMessage($model));
+    }
+
+    public function testItUsesTheKeyOfTheModel(): void
+    {
+        $model = new class (['id' => 1]) extends Person {
+            public function getKey(): string
+            {
+                return 'person-1';
+            }
+        };
+
+        static::assertSame('view ' . $model::class . '(id=person-1)', $this->collectGateMessage($model));
+    }
+
+    public function testItCollectsChecksForAUserThatIsNotAModel(): void
+    {
+        static::assertSame('view ' . Person::class . '(id=1)', $this->collectGateMessage(
+            new Person(['id' => 1]),
+            (object) ['name' => 'John Doe'],
+        ));
+    }
+
+    private function collectGateMessage(Person $argument, ?object $user = null): string
+    {
+        debugbar()->boot();
+
+        Gate::define('view', fn(object $user): bool => true);
+
+        static::assertTrue(Gate::forUser($user ?? new User(['id' => 1]))->allows('view', $argument));
+
+        return debugbar()->getCollector('gate')->collect()['messages'][0]['message'];
     }
 
     public function testResetClearsTheGateChecks(): void

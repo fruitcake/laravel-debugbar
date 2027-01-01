@@ -27,8 +27,13 @@ class GateCollector extends MessagesCollector implements Resettable
         $userId = null;
 
         if ($user) {
-            $userKey = Str::snake(class_basename($user));
-            $userId = $user instanceof Authenticatable ? $user->getAuthIdentifier() : $user->getKey();
+            // Gate::forUser() accepts anything
+            $userKey = is_object($user) ? Str::snake(class_basename($user)) : 'user';
+            $userId = match (true) {
+                $user instanceof Authenticatable => $user->getAuthIdentifier(),
+                is_callable([$user, 'getKey']) => $user->getKey(),
+                default => null,
+            };
         }
 
         $label = $result ? 'success' : 'error';
@@ -40,11 +45,7 @@ class GateCollector extends MessagesCollector implements Resettable
         $target = null;
         foreach ($arguments as $key => $argument) {
             if ($argument instanceof Model) {
-                if ($argument->getKeyName() && isset($argument[$argument->getKeyName()])) {
-                    $arguments[$key] = get_class($argument) . '(' . $argument->getKeyName() . '=' . $argument->getKey() . ')';
-                } else {
-                    $arguments[$key] = get_class($argument);
-                }
+                $arguments[$key] = $this->describeModel($argument);
 
                 if ($key === 0) {
                     $target = $arguments[$key];
@@ -61,6 +62,30 @@ class GateCollector extends MessagesCollector implements Resettable
             $userKey => $userId,
             'arguments' => $arguments,
         ]);
+    }
+
+    /**
+     * Get the class name of the model with its key, eg. App\Models\User(id=1)
+     */
+    protected function describeModel(Model $model): string
+    {
+        $keys = [];
+
+        // Models with a composite key return an array of names
+        foreach ((array) $model->getKeyName() as $name) {
+            if (!isset($model[$name])) {
+                continue;
+            }
+
+            $value = $name === $model->getKeyName() ? $model->getKey() : $model[$name];
+            if ($value instanceof \BackedEnum) {
+                $value = $value->value;
+            }
+
+            $keys[] = $name . '=' . (is_scalar($value) || $value instanceof \Stringable ? $value : get_debug_type($value));
+        }
+
+        return get_class($model) . ($keys ? '(' . implode(', ', $keys) . ')' : '');
     }
 
     protected function getStackTraceItem(array $stacktrace): array
