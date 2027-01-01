@@ -67,7 +67,7 @@ class MultiAuthCollector extends DataCollector implements Renderable
                 } else {
                     $data['guards'][$guardName] = null;
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 continue;
             }
         }

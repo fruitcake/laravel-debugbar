@@ -528,7 +528,7 @@ class LaravelDebugbar extends DebugBar
 
             try {
                 $this->stackData();
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 $this->app['log']->error('Debugbar exception: ' . $e->getMessage(), [
                     'exception' => $e,
                 ]);
@@ -540,7 +540,7 @@ class LaravelDebugbar extends DebugBar
         try {
             // Collect + store data, only inject the ID in theheaders
             $this->sendDataInHeaders(true);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             $this->app['log']->error('Debugbar exception: ' . $e->getMessage(), [
                 'exception' => $e,
             ]);
@@ -558,7 +558,7 @@ class LaravelDebugbar extends DebugBar
         ) {
             try {
                 $this->injectDebugbar($response);
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 $this->app['log']->error('Debugbar exception: ' . $e->getMessage(), [
                     'exception' => $e,
                 ]);
