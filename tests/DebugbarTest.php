@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Fruitcake\LaravelDebugbar\Tests;
 
+use DebugBar\DataCollector\DataCollector;
 use Fruitcake\LaravelDebugbar\LaravelDebugbar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -114,6 +116,33 @@ class DebugbarTest extends TestCase
         static::assertTrue(Str::contains($crawler->content(), 'debugbar'));
         static::assertEquals(200, $crawler->getStatusCode());
         static::assertNotEmpty($crawler->headers->get('phpdebugbar-id'));
+    }
+
+    public function testAnErrorInACollectorDoesNotBreakTheResponse(): void
+    {
+        debugbar()->boot();
+        debugbar()->addCollector(new class extends DataCollector {
+            public function collect(): array
+            {
+                throw new \TypeError('Collector failed');
+            }
+
+            public function getName(): string
+            {
+                return 'broken';
+            }
+        });
+
+        $this->app['router']->get('web/redirect', fn() => redirect('web/html'));
+        Log::spy();
+
+        $this->get('web/html')->assertOk()->assertSee('Pong');
+
+        debugbar()->reset();
+        debugbar()->enable();
+        $this->get('web/redirect')->assertRedirect('web/html');
+
+        Log::shouldHaveReceived('error')->with('Debugbar exception: Collector failed', \Mockery::any())->twice();
     }
 
     public function testClockworkUsesTheCurrentRequestAfterReset(): void
