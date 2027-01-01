@@ -31,6 +31,26 @@ class CacheCollectorTest extends TestCase
         static::assertEquals(2, $data['nb_measures']);
     }
 
+    public function testItCollectsEventsForBinaryCacheKeys(): void
+    {
+        debugbar()->boot();
+
+        /** @var CacheCollector $collector */
+        $collector = debugbar()->getCollector('cache');
+
+        $key = md5('test-key', true);
+        static::assertFalse(mb_check_encoding($key, 'UTF-8'));
+
+        $collector->onStartCacheEvent(new RetrievingKey('array', $key, []));
+        usleep(1000);
+        $collector->onCacheEvent(new CacheHit('array', $key, 'value', []));
+
+        $measure = $collector->collect()['measures'][0];
+
+        static::assertSame($key, $measure['params']['key']);
+        static::assertGreaterThanOrEqual(0.001, $measure['duration']);
+    }
+
     #[DataProvider('cacheKeyProvider')]
     public function testItGeneratesDeleteUrlForCacheHit(string $key): void
     {
