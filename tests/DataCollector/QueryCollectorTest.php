@@ -64,6 +64,28 @@ class QueryCollectorTest extends TestCase
         });
     }
 
+    public function testNamedBindingsArePresentedCorrectly(): void
+    {
+        debugbar()->boot();
+
+        /** @var \Fruitcake\LaravelDebugbar\DataCollector\QueryCollector $collector */
+        $collector = debugbar()->getCollector('queries');
+        $collector->addQuery(new QueryExecuted(
+            "SELECT a::text FROM b WHERE c = :name AND d > :min AND e = ':min' AND f = :name2",
+            ['name' => "O'Brien :min", 'min' => 18, 'name2' => null],
+            0,
+            $this->app['db']->connection(),
+        ));
+
+        tap(Arr::first($collector->collect()['statements']), function (array $statement): void {
+            $this->assertEquals(
+                "SELECT a::text FROM b WHERE c = 'O''Brien :min' AND d > 18 AND e = ':min' AND f = NULL",
+                $statement['sql'],
+            );
+            $this->assertEquals(['name' => "O'Brien :min", 'min' => 18, 'name2' => null], $statement['params']);
+        });
+    }
+
     public function testItAcceptsNonStringMessages(): void
     {
         debugbar()->boot();
